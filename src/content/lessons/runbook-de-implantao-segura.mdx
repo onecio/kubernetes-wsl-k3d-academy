@@ -1,0 +1,28 @@
+---
+id: lesson-042
+slug: runbook-de-implantao-segura
+title: Runbook de implantação segura
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-041"]
+relatedLessons: ["lesson-043"]
+---
+
+# 36. Runbook de implantação segura
+
+## Antes
+
+- mudança aprovada;
+- imagem escaneada e assinada conforme política;
+- CI verde;
+- backup e rollback definidos;
+- migração de banco compatível;
+- capacidade disponível;
+- dashboard e alertas abertos;
+- comunicação preparada.
+
+## Durante
+
+```bash
+kubectl config current-context
+kubectl diff -f manifests/

@@ -1,0 +1,74 @@
+---
+id: lesson-006
+slug: instalao-do-docker-engine-no-ubuntu-wsl2
+title: Instalação do Docker Engine no Ubuntu WSL2
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-005"]
+relatedLessons: ["lesson-007"]
+---
+
+# 5. Instalação do Docker Engine no Ubuntu WSL2
+
+Há duas arquiteturas possíveis:
+
+- **Docker Desktop com integração WSL2:** mais simples para uso pessoal, mas requer avaliação de licenciamento em organizações e governo.
+- **Docker Engine dentro do Ubuntu:** caminho adotado neste manual; reduz dependência do Docker Desktop e usa o daemon Linux diretamente.
+
+Não mantenha Docker Desktop integrado e um Docker Engine independente na mesma distribuição sem entender sockets e contextos, pois isso pode gerar comandos apontando para daemons diferentes.
+
+## 5.1 Remover pacotes conflitantes
+
+```bash
+sudo apt update
+sudo apt remove -y docker.io docker-compose docker-compose-v2 docker-doc podman-docker containerd runc || true
+```
+
+## 5.2 Adicionar o repositório oficial
+
+```bash
+sudo apt install -y ca-certificates curl gnupg git jq unzip
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+```
+
+## 5.3 Instalar e iniciar
+
+```bash
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo systemctl status docker --no-pager
+```
+
+## 5.4 Permitir uso sem sudo
+
+```bash
+sudo usermod -aG docker "$USER"
+newgrp docker
+```
+
+O grupo `docker` concede poder equivalente a root sobre o host. Em ambiente compartilhado, trate essa concessão como privilégio administrativo.
+
+## 5.5 Testar
+
+```bash
+docker version
+docker info
+docker run --rm hello-world
+docker compose version
+```
+
+Se `docker version` mostrar apenas o cliente e não o servidor, verifique `systemctl status docker` e o socket `/var/run/docker.sock`.
+
+

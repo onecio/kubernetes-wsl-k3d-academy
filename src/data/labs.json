@@ -1,0 +1,74 @@
+[
+  {
+    "id": "lab-00",
+    "slug": "00-cluster",
+    "title": "Lab 00 — Criação do cluster",
+    "description": "Configuração e scripts do cluster local K3d.",
+    "difficulty": "beginner",
+    "estimatedMinutes": 30
+  },
+  {
+    "id": "lab-01",
+    "slug": "01-homepage",
+    "title": "Lab 01 — Página estática",
+    "description": "Página estática usando ConfigMap, Deployment, Service e Ingress.",
+    "difficulty": "beginner",
+    "estimatedMinutes": 30
+  },
+  {
+    "id": "lab-02",
+    "slug": "02-notes-sqlite",
+    "title": "Lab 02 — Frontend, backend e SQLite",
+    "description": "Frontend + API FastAPI + SQLite em volume persistente.",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 45
+  },
+  {
+    "id": "lab-03",
+    "slug": "03-products-postgres",
+    "title": "Lab 03 — Frontend, backend e PostgreSQL",
+    "description": "Frontend + API FastAPI + PostgreSQL em StatefulSet.",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 60
+  },
+  {
+    "id": "lab-04",
+    "slug": "04-microservices",
+    "title": "Lab 04 — Microserviços",
+    "description": "Frontend + API Gateway + catálogo + pedidos + PostgreSQL.",
+    "difficulty": "advanced",
+    "estimatedMinutes": 90
+  },
+  {
+    "id": "lab-05",
+    "slug": "05-kustomize",
+    "title": "Lab 05 — Kustomize",
+    "description": "Exemplo de base e overlays de desenvolvimento e produção.",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 45
+  },
+  {
+    "id": "lab-06",
+    "slug": "06-helm",
+    "title": "Lab 06 — Helm",
+    "description": "Helm Chart completo para a aplicação de produtos.",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 60
+  },
+  {
+    "id": "lab-07",
+    "slug": "07-cicd",
+    "title": "Lab 07 — CI/CD",
+    "description": "Exemplos de GitHub Actions, CodeQL, build/push e deploy.",
+    "difficulty": "advanced",
+    "estimatedMinutes": 60
+  },
+  {
+    "id": "lab-08",
+    "slug": "08-security-operations",
+    "title": "Lab 08 — Segurança e operações",
+    "description": "RBAC, políticas de rede, quotas, HPA, PDB e runbooks.",
+    "difficulty": "advanced",
+    "estimatedMinutes": 75
+  }
+]

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: products
+version: 0.1.0
+appVersion: "1.0.0"
+description: Aplicação didática com frontend, API e PostgreSQL
+home: https://example.invalid/products
+maintainers:
+  - name: Equipe de Plataforma

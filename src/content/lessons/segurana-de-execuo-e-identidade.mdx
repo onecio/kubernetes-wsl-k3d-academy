@@ -1,0 +1,66 @@
+---
+id: lesson-017
+slug: segurana-de-execuo-e-identidade
+title: Segurança de execução e identidade
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-016"]
+relatedLessons: ["lesson-018"]
+---
+
+# 15. Segurança de execução e identidade
+
+## SecurityContext
+
+Modelo recomendado:
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+containers:
+  - name: app
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+```
+
+A aplicação precisa ser compatível com filesystem somente leitura e usuário não root. Use `emptyDir` para diretórios temporários necessários.
+
+## ServiceAccount
+
+Todo Pod recebe uma ServiceAccount. Se a aplicação não usa a API Kubernetes:
+
+```yaml
+automountServiceAccountToken: false
+```
+
+## RBAC
+
+RBAC define quem pode fazer o quê.
+
+- `Role`: permissões em namespace.
+- `ClusterRole`: permissões no cluster ou reutilizáveis.
+- `RoleBinding`: liga Role/ClusterRole a sujeitos em namespace.
+- `ClusterRoleBinding`: liga ClusterRole no cluster inteiro.
+
+Princípio: menor privilégio. Evite `cluster-admin` para aplicações e pipelines.
+
+## Pod Security Standards
+
+Namespaces podem exigir perfil `restricted`:
+
+```yaml
+metadata:
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+```
+
+Teste primeiro em `warn` e `audit` quando migrar sistemas legados.
+
+

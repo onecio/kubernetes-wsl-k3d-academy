@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CodeBlock from '../../components/CodeBlock';
+import labs from '../../data/labs.json';
+
+export function getStaticPaths() {
+  return labs.map((l) => ({ params: { slug: l.slug }, props: { lab: l } }));
+}
+
+const { lab } = Astro.props;
+const base = import.meta.env.GH_PAGES_BASE || '/';
+---
+
+<Layout title={lab.title} description={lab.description}>
+  <div class="mx-auto max-w-4xl px-4 py-12">
+    <a href={`${base}laboratorios/`} class="text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400">&larr; Laboratórios</a>
+    <h1 class="text-display mt-4 mb-2">{lab.title}</h1>
+    <p class="mb-6 text-lg text-slate-600 dark:text-slate-400">{lab.description}</p>
+
+    <div class="mb-6 flex flex-wrap gap-3">
+      <a href={`${base}labs/${lab.slug}.zip`} class="btn btn-primary" download>Baixar arquivos do laboratório (ZIP)</a>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="text-title mb-4">Etapas do laboratório</h2>
+      <ol class="list-decimal space-y-2 pl-5 text-slate-700 dark:text-slate-300">
+        <li>Leia o objetivo e desenhe o fluxo mentalmente.</li>
+        <li>Examine os arquivos antes de aplicá-los.</li>
+        <li>Execute os comandos na ordem apresentada.</li>
+        <li>Valide o estado com <code>kubectl get</code>, <code>describe</code> e <code>logs</code>.</li>
+        <li>Cause uma falha controlada e observe a recuperação.</li>
+        <li>Limpe o ambiente ao final.</li>
+      </ol>
+    </div>
+
+    <div class="mt-6">
+      <h2 class="text-title mb-3">Comandos típicos</h2>
+      <CodeBlock code={`cd labs/${lab.slug}/\n# Examine os manifests\nls -la\n# Aplique (ajuste conforme o README do lab)\nkubectl apply -f manifests/`} lang="bash" />
+    </div>
+  </div>
+</Layout>

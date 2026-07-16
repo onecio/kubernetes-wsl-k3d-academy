@@ -1,0 +1,60 @@
+---
+id: lesson-018
+slug: sade-recursos-e-disponibilidade
+title: Saúde, recursos e disponibilidade
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-017"]
+relatedLessons: ["lesson-019"]
+---
+
+# 16. Saúde, recursos e disponibilidade
+
+## Startup, readiness e liveness probes
+
+- **startupProbe:** protege aplicações lentas durante inicialização.
+- **readinessProbe:** decide se o Pod pode receber tráfego.
+- **livenessProbe:** detecta processo travado e reinicia o contêiner.
+
+Não use liveness agressiva. Uma dependência externa temporariamente indisponível não deve necessariamente provocar ciclos de reinício.
+
+```yaml
+readinessProbe:
+  httpGet: {path: /health/ready, port: http}
+  initialDelaySeconds: 3
+  periodSeconds: 5
+livenessProbe:
+  httpGet: {path: /health/live, port: http}
+  initialDelaySeconds: 20
+  periodSeconds: 10
+```
+
+## Requests e limits
+
+- `requests`: reserva usada pelo scheduler.
+- `limits`: teto imposto ao contêiner.
+
+CPU é compressível e pode sofrer throttling. Memória acima do limite pode causar OOMKill.
+
+## HPA
+
+HorizontalPodAutoscaler ajusta réplicas com métricas. Requer requests e Metrics Server:
+
+```bash
+kubectl top nodes
+kubectl top pods -A
+```
+
+## PDB
+
+PodDisruptionBudget limita indisponibilidade em interrupções voluntárias, como manutenção de nó. Não impede falha abrupta.
+
+## ResourceQuota e LimitRange
+
+Impedem que um namespace consuma recursos ilimitados e aplicam padrões.
+
+## Afinidade e topology spread
+
+Distribua réplicas entre nós e zonas para reduzir falha correlacionada. No laboratório, isso ensina agendamento; em produção, use labels de topologia reais.
+
+

@@ -1,0 +1,102 @@
+---
+id: lesson-027
+slug: kustomize-na-prtica
+title: Kustomize na prática
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-026"]
+relatedLessons: ["lesson-028"]
+---
+
+# 23. Kustomize na prática
+
+Estrutura:
+
+```text
+05-kustomize/
+├── base/
+│   ├── configmap.yaml
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   ├── ingress.yaml
+│   └── kustomization.yaml
+└── overlays/
+    ├── dev/
+    │   ├── namespace.yaml
+    │   └── kustomization.yaml
+    └── prod/
+        ├── namespace.yaml
+        └── kustomization.yaml
+```
+
+A **base** contém os recursos comuns, sem fixar namespace:
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false
+```
+
+O overlay de produção cria seu próprio namespace, reutiliza a base e altera somente o necessário:
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kustom-homepage-prod
+resources:
+  - namespace.yaml
+  - ../../base
+patches:
+  - target: {kind: Deployment, name: homepage}
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: add
+        path: /spec/strategy
+        value:
+          type: RollingUpdate
+          rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+```
+
+O arquivo `overlays/prod/namespace.yaml` declara `kustom-homepage-prod` e pode incluir os rótulos de Pod Security. O overlay de desenvolvimento usa `kustom-homepage-dev`. Separar ambientes por namespace evita colisões e permite quotas, RBAC e políticas independentes.
+
+## Fluxo seguro
+
+```bash
+cd kubernetes-wsl-k3d-labs/05-kustomize
+kubectl kustomize overlays/prod > /tmp/prod-rendered.yaml
+less /tmp/prod-rendered.yaml
+kubectl diff -k overlays/prod
+kubectl apply -k overlays/prod
+kubectl rollout status deployment/homepage -n kustom-homepage-prod
+```
+
+Sempre renderize e revise. Um patch pode atingir recurso errado se nomes e targets forem genéricos.
+
+## Generators
+
+Kustomize pode gerar ConfigMaps e Secrets. Ele adiciona hash ao nome para disparar atualização:
+
+```yaml
+configMapGenerator:
+  - name: app-config
+    files: [app.properties]
+secretGenerator:
+  - name: app-secret
+    envs: [secret.env]
+generatorOptions:
+  disableNameSuffixHash: false
+```
+
+Não comite `secret.env` real.
+
+

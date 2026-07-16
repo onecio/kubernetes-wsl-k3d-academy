@@ -1,0 +1,34 @@
+---
+id: lesson-002
+slug: o-que-o-kubernetes-resolve
+title: O que o Kubernetes resolve
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-001"]
+relatedLessons: ["lesson-003"]
+---
+
+# 1. O que o Kubernetes resolve
+
+Um contêiner isolado é relativamente simples: você cria uma imagem e executa um processo. A dificuldade começa quando a aplicação precisa de várias réplicas, atualização sem indisponibilidade, recuperação automática, descoberta de serviços, armazenamento persistente, segredos, limites de recursos e distribuição entre máquinas.
+
+Kubernetes é um sistema de **orquestração declarativa**. Você não descreve apenas comandos do tipo “inicie este processo”. Você declara o estado desejado: “quero três réplicas desta aplicação, usando esta imagem, acessíveis por este Service, com estes limites e estas verificações”. Os controladores comparam continuamente o estado real com o estado desejado e tentam corrigir a diferença.
+
+Uma analogia útil:
+
+- **Imagem de contêiner:** receita pronta da aplicação.
+- **Pod:** unidade onde um ou mais contêineres convivem.
+- **Deployment:** gerente que mantém a quantidade e a versão dos Pods.
+- **Service:** endereço estável que encontra Pods substituíveis.
+- **Ingress:** recepção HTTP/HTTPS que encaminha visitantes para Services.
+- **ConfigMap e Secret:** configurações e credenciais entregues à aplicação.
+- **PVC:** pedido de um disco persistente.
+- **Namespace:** divisão lógica semelhante a um condomínio ou projeto.
+- **Control plane:** administração central que recebe e coordena decisões.
+- **Worker node:** máquina que executa os Pods.
+
+## O princípio mais importante
+
+Pods são descartáveis. Não trate o nome ou o endereço IP de um Pod como permanente. Use controladores para recriá-los, Services para encontrá-los e volumes persistentes para dados que não podem desaparecer.
+
+

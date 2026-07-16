@@ -1,0 +1,5 @@
+replicaCount: {api: 3, web: 3}
+ingress: {enabled: true, className: traefik, host: products.example.com}
+database:
+  storage: 20Gi
+  password: REPLACE_USING_SECRET_MANAGER

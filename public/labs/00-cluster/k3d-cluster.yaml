@@ -1,0 +1,27 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: lab-k8s
+servers: 1
+agents: 2
+image: rancher/k3s:v1.36.2-k3s1
+kubeAPI:
+  host: 127.0.0.1
+  hostPort: "6445"
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+  - port: 8443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: 180s
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
+  runtime:
+    serversMemory: 2g
+    agentsMemory: 1g

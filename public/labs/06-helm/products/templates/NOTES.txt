@@ -1,0 +1,7 @@
+A aplicação foi instalada.
+
+Verifique os recursos:
+  kubectl get all,ingress,pvc -n {{ .Release.Namespace }}
+
+Acesse no laboratório:
+  http://localhost:8080

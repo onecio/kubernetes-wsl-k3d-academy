@@ -1,0 +1,92 @@
+---
+id: lesson-041
+slug: troubleshooting-sistemtico
+title: Troubleshooting sistemático
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-040"]
+relatedLessons: ["lesson-042"]
+---
+
+# 35. Troubleshooting sistemático
+
+Não comece reiniciando tudo. Siga uma árvore de diagnóstico.
+
+## 1. Contexto e namespace
+
+```bash
+kubectl config current-context
+kubectl get namespaces
+```
+
+## 2. Estado geral
+
+```bash
+kubectl get all,ingress,pvc -n NAMESPACE -o wide
+```
+
+## 3. Eventos
+
+```bash
+kubectl get events -n NAMESPACE --sort-by=.metadata.creationTimestamp | tail -n 40
+```
+
+## 4. Pod
+
+```bash
+kubectl describe pod POD -n NAMESPACE
+kubectl logs POD -n NAMESPACE --all-containers --tail=200
+kubectl logs POD -n NAMESPACE --previous
+```
+
+## Estados comuns
+
+### Pending
+
+Possíveis causas: falta de recursos, PVC não provisionado, selector/affinity impossível, taint sem toleration.
+
+### ImagePullBackOff
+
+Imagem inexistente, tag errada, registry privado ou credencial inválida.
+
+### CrashLoopBackOff
+
+Processo termina repetidamente. Verifique logs atuais e `--previous`, comando, variável, permissão e dependências.
+
+### Running, mas não recebe tráfego
+
+Verifique readiness, selectors do Service, endpoints e Ingress:
+
+```bash
+kubectl get endpointslices -n NAMESPACE
+kubectl describe service SERVICO -n NAMESPACE
+kubectl describe ingress INGRESS -n NAMESPACE
+```
+
+### PVC Pending
+
+Verifique StorageClass, provisionador, access mode e eventos:
+
+```bash
+kubectl describe pvc PVC -n NAMESPACE
+kubectl get storageclass
+```
+
+### OOMKilled
+
+```bash
+kubectl describe pod POD -n NAMESPACE
+kubectl top pod POD -n NAMESPACE
+```
+
+Ajuste aplicação e sizing; não apenas aumente limite sem entender consumo.
+
+## Debug temporário
+
+```bash
+kubectl debug pod/POD -n NAMESPACE -it --image=busybox --target=CONTAINER
+```
+
+Disponibilidade depende da versão e políticas. Remova artefatos de debug após uso.
+
+

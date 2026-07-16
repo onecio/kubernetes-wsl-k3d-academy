@@ -1,0 +1,2 @@
+replicaCount: {api: 1, web: 1}
+database: {storage: 1Gi, password: dev-only}

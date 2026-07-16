@@ -1,0 +1,40 @@
+---
+id: lesson-004
+slug: verses-e-estratgia-de-atualizao
+title: Versões e estratégia de atualização
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-003"]
+relatedLessons: ["lesson-005"]
+---
+
+# 3. Versões e estratégia de atualização
+
+A linha-base desta edição é:
+
+| Componente | Linha recomendada | Motivo |
+|---|---:|---|
+| Windows | Windows 11 atualizado | Melhor integração com WSL2 |
+| WSL | versão estável mais recente | Correções de rede, systemd e memória |
+| Ubuntu | 24.04 LTS | Base estável e suportada |
+| Docker Engine | pacote estável do repositório oficial | Runtime local sem depender do Docker Desktop |
+| K3d | 5.9.0 | Versão estável atual na data de referência |
+| K3s | 1.36.2+k3s1 | Mesma linha do Kubernetes 1.36.2 |
+| kubectl | 1.36.2 | Manter diferença máxima de uma versão minor do servidor |
+| Helm | 4.2.x para instalações novas; 3.21.x quando exigido por compatibilidade | Helm 4 é a linha atual; muitos pipelines ainda usam Helm 3 |
+
+## Regra de reprodutibilidade
+
+Não use `latest` para componentes críticos do laboratório. Fixe as versões em variáveis, arquivos de configuração e documentação. Antes de atualizar:
+
+1. Leia as notas da nova versão.
+2. Verifique APIs removidas e mudanças de comportamento.
+3. Crie um novo cluster descartável.
+4. Renderize Helm e Kustomize.
+5. Execute testes.
+6. Faça backup do ambiente que contém dados.
+7. Atualize primeiro desenvolvimento, depois homologação e finalmente produção.
+
+O tutorial mantém o K3s fixado em `rancher/k3s:v1.36.2-k3s1`. Em uma reinstalação futura, atualize deliberadamente esse valor somente após testes.
+
+

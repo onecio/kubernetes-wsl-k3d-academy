@@ -1,0 +1,21 @@
+---
+id: lesson-037
+slug: atualizarreiniciar-n
+title: atualizar/reiniciar nó
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-036"]
+relatedLessons: ["lesson-038"]
+---
+
+# atualizar/reiniciar nó
+kubectl uncordon NODE
+```
+
+`--delete-emptydir-data` apaga dados efêmeros. Confirme impacto.
+
+## APIs removidas
+
+Antes de upgrade, pesquise manifests com APIs antigas e renderize Charts. Ferramentas como Pluto ou kube-no-trouble podem ajudar, mas valide contra a documentação oficial da versão-alvo.
+
+

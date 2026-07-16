@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Segurança" description="Práticas de segurança adotadas na plataforma Kubernetes Lab.">
+  <div class="mx-auto max-w-4xl px-4 py-12">
+    <h1 class="text-display mb-6">Segurança</h1>
+    <div class="prose prose-slate max-w-none dark:prose-invert">
+      <p>A plataforma Kubernetes Lab adota as seguintes práticas de segurança:</p>
+      <ul>
+        <li>TypeScript em modo estrito e análise estática com ESLint.</li>
+        <li>Validação de acessibilidade com jsx-a11y.</li>
+        <li>CodeQL configurado para análise de segurança em push e pull requests.</li>
+        <li>Dependabot para atualizações de dependências npm e GitHub Actions.</li>
+        <li>Workflows fixados por SHA imutável e com permissões mínimas.</li>
+        <li>Nenhuma credencial, token ou dado pessoal versionado.</li>
+        <li>Progresso do estudante armazenado localmente no navegador.</li>
+      </ul>
+      <p>Para reportar vulnerabilidades, consulte o arquivo SECURITY.md no repositório.</p>
+    </div>
+  </div>
+</Layout>

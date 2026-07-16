@@ -1,0 +1,43 @@
+---
+id: lesson-003
+slug: arquitetura-do-cluster
+title: Arquitetura do cluster
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-002"]
+relatedLessons: ["lesson-004"]
+---
+
+# 2. Arquitetura do cluster
+
+## 2.1 Control plane
+
+O control plane administra o cluster.
+
+- **kube-apiserver:** porta de entrada da API. O `kubectl` conversa com ele.
+- **etcd ou datastore equivalente:** armazena o estado do cluster. No K3s de laboratório pode existir SQLite interno; clusters de alta disponibilidade normalmente usam etcd ou banco externo suportado.
+- **kube-scheduler:** escolhe em qual nó cada Pod será executado.
+- **kube-controller-manager:** executa controladores que reconciliam Deployments, Nodes, Jobs e outros objetos.
+- **cloud-controller-manager:** integra recursos do provedor de nuvem quando aplicável.
+
+## 2.2 Worker node
+
+O worker executa cargas.
+
+- **kubelet:** agente do nó que garante a execução dos Pods atribuídos.
+- **container runtime:** inicia contêineres; no K3s é utilizado containerd.
+- **CNI:** rede de Pods e políticas de rede.
+- **CSI:** integração com armazenamento.
+- **kube-proxy ou implementação equivalente:** regras de rede para Services.
+
+## 2.3 Componentes presentes no K3s
+
+O K3s agrega componentes em uma distribuição leve e inclui opções como CoreDNS, Metrics Server, Traefik e local-path-provisioner. No K3d, cada nó K3s é executado dentro de um contêiner Docker. Assim, um notebook pode simular um cluster com vários nós sem criar várias máquinas virtuais completas.
+
+## 2.4 O que o K3d simula e o que não simula
+
+O K3d permite testar a API Kubernetes, os controladores, os manifests, Services, Ingress, volumes locais, Helm, Kustomize e boa parte do ciclo de aplicação.
+
+Ele não reproduz fielmente falha física, rede entre datacenters, balanceador de nuvem, discos de bloco reais, latência de múltiplas zonas, segurança de borda ou comportamento de hardware separado. Por isso, trate o laboratório como a primeira etapa da validação, não como a última.
+
+

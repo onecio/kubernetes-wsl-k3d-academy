@@ -1,0 +1,50 @@
+---
+id: lesson-039
+slug: backup-e-recuperao
+title: Backup e recuperação
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-038"]
+relatedLessons: ["lesson-040"]
+---
+
+# 33. Backup e recuperação
+
+Backup só é confiável quando a restauração é testada.
+
+## PostgreSQL lógico
+
+O pacote inclui `backup-postgres.sh`:
+
+```bash
+cd kubernetes-wsl-k3d-labs/08-security-operations
+./backup-postgres.sh
+```
+
+Restauração de exemplo:
+
+```bash
+./restore-postgres-example.sh backups/arquivo.sql
+```
+
+## O que deve ser protegido
+
+- bancos e volumes;
+- manifests e Charts no Git;
+- Secrets no cofre;
+- configuração de DNS, certificados e cloud;
+- datastore do cluster quando autogerenciado;
+- documentação e runbooks.
+
+## RPO e RTO
+
+- **RPO:** quanto dado pode ser perdido.
+- **RTO:** quanto tempo pode levar para recuperar.
+
+A frequência de backup deriva do RPO. A arquitetura e automação de restauração derivam do RTO.
+
+## Ferramentas
+
+Velero pode proteger recursos e integrar snapshots, mas suporte depende do provedor. Para bancos, combine backup consistente da aplicação com snapshot; não confie apenas em cópia bruta de volume em uso.
+
+

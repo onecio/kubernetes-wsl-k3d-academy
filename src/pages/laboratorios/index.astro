@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import labs from '../../data/labs.json';
+
+const base = import.meta.env.GH_PAGES_BASE || '/';
+---
+
+<Layout title="Laboratórios" description="Laboratórios práticos de Kubernetes com WSL2, K3d e K3s. Baixe manifests, scripts e workflows.">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <h1 class="text-display mb-4">Laboratórios práticos</h1>
+    <p class="mb-10 max-w-2xl text-lg text-slate-600 dark:text-slate-400">Cada laboratório inclui código, manifests, scripts e um guia passo a passo. Use o botão de download para obter os arquivos originais.</p>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {labs.map((lab) => (
+        <article class="card card-hover flex flex-col p-6">
+          <div class="mb-3 flex items-center gap-2">
+            <span class={`rounded px-2 py-0.5 text-xs font-semibold ${lab.difficulty === 'beginner' ? 'bg-emerald-100 text-emerald-800' : lab.difficulty === 'intermediate' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+              {lab.difficulty === 'beginner' ? 'Iniciante' : lab.difficulty === 'intermediate' ? 'Intermediário' : 'Avançado'}
+            </span>
+            <span class="text-xs text-slate-500">~{lab.estimatedMinutes} min</span>
+          </div>
+          <h2 class="text-title mb-2">{lab.title}</h2>
+          <p class="text-small mb-4 flex-1 text-slate-600 dark:text-slate-400">{lab.description}</p>
+          <div class="flex gap-2">
+            <a href={`${base}laboratorios/${lab.slug}/`} class="btn btn-primary flex-1 text-sm">Abrir laboratório</a>
+            <a href={`${base}labs/${lab.slug}.zip`} class="btn btn-secondary text-sm" download>ZIP</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

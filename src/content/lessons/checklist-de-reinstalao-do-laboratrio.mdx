@@ -1,0 +1,49 @@
+---
+id: lesson-044
+slug: checklist-de-reinstalao-do-laboratrio
+title: Checklist de reinstalação do laboratório
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-043"]
+relatedLessons: ["lesson-045"]
+---
+
+# 37. Checklist de reinstalação do laboratório
+
+1. Atualizar Windows e WSL.
+2. Confirmar WSL2 e Ubuntu 24.04.
+3. Configurar `.wslconfig`.
+4. Confirmar systemd.
+5. Instalar Docker Engine pelo repositório oficial.
+6. Adicionar usuário ao grupo docker e testar `hello-world`.
+7. Instalar kubectl e verificar checksum.
+8. Instalar K3d com versão fixa.
+9. Instalar Helm e registrar versão.
+10. Clonar ou extrair o pacote de laboratórios em `~/dev`.
+11. Revisar `k3d-cluster.yaml`.
+12. Criar cluster.
+13. Confirmar contexto `k3d-lab-k8s`.
+14. Aguardar nós Ready.
+15. Verificar pods de sistema, StorageClass e IngressClass.
+16. Executar laboratório homepage.
+17. Executar testes HTTP.
+18. Executar aplicações stateful.
+19. Testar persistência e rollback.
+20. Registrar versões e evidências.
+
+Comando de inventário:
+
+```bash
+{
+  date -Is
+  wsl.exe --version 2>/dev/null || true
+  docker version
+  kubectl version --client
+  k3d version
+  helm version
+  kubectl get nodes -o wide
+  kubectl get pods -A
+} | tee ambiente-$(date +%Y%m%d).txt
+```
+
+

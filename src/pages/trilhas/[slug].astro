@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import tracks from '../../data/tracks.json';
+import lessons from '../../data/lessons.json';
+import type { Lesson } from '../../types';
+
+export function getStaticPaths() {
+  return tracks.map((t) => ({ params: { slug: t.slug }, props: { track: t } }));
+}
+
+const { track } = Astro.props;
+const base = import.meta.env.GH_PAGES_BASE || '/';
+const trackLessons: Lesson[] = (track.lessonIds
+  .map((id: string) => (lessons as Lesson[]).find((l) => l.id === id))
+  .filter((l) => l !== undefined)) as Lesson[];
+---
+
+<Layout title={track.title} description={track.description}>
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <a href={`${base}trilhas/`} class="text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400">&larr; Todas as trilhas</a>
+    <h1 class="text-display mt-4 mb-2">{track.title}</h1>
+    <p class="mb-8 text-lg text-slate-600 dark:text-slate-400">{track.description}</p>
+
+    <div class="space-y-4">
+      {trackLessons.map((l, i) => (
+        <a href={`${base}licao/${l.slug}/`} class="card card-hover flex items-center gap-4 p-4">
+          <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{i + 1}</span>
+          <div class="flex-1">
+            <h2 class="text-title">{l.title}</h2>
+            <p class="text-small text-slate-500 dark:text-slate-400">{l.summary}</p>
+          </div>
+          <span class={`rounded px-2 py-0.5 text-xs font-medium ${l.level === 'beginner' ? 'bg-emerald-100 text-emerald-800' : l.level === 'intermediate' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+            {l.level === 'beginner' ? 'Iniciante' : l.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

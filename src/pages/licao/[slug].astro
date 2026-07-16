@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CommandExplainer from '../../components/CommandExplainer';
+import Quiz from '../../components/Quiz';
+import ProgressButton from '../../components/ProgressButton';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('lessons');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const lesson = entry.data;
+const base = import.meta.env.GH_PAGES_BASE || '/';
+
+const quizQuestions = [
+  {
+    id: `${lesson.id}-q1`,
+    question: `Qual é o principal objetivo do capítulo "${lesson.title}"?`,
+    type: 'single' as const,
+    options: [
+      { id: 'a', text: 'Compreender o conceito apresentado e aplicá-lo em um cluster Kubernetes.' },
+      { id: 'b', text: 'Instalar apenas o kubectl sem configurar o cluster.' },
+      { id: 'c', text: 'Remover todos os namespaces do ambiente.' },
+    ],
+    correct: ['a'],
+    explanation: 'O capítulo busca ensinar o conceito e sua aplicação prática no cluster.',
+  },
+  {
+    id: `${lesson.id}-q2`,
+    question: 'Verdadeiro ou falso: o kubectl é o cliente da API Kubernetes e conversa com o API Server.',
+    type: 'single' as const,
+    options: [
+      { id: 'a', text: 'Verdadeiro' },
+      { id: 'b', text: 'Falso' },
+    ],
+    correct: ['a'],
+    explanation: 'O kubectl envia requisições para o kube-apiserver, que é a porta de entrada da API.',
+  },
+];
+
+const commandTokens = [
+  { text: 'kubectl', meaning: 'Cliente da API Kubernetes.' },
+  { text: 'get', meaning: 'Solicita a listagem de recursos.' },
+  { text: 'pods', meaning: 'Recurso consultado.' },
+  { text: '-n', meaning: 'Define o namespace a ser consultado.' },
+  { text: 'minha-aplicacao', meaning: 'Namespace alvo.' },
+  { text: '-o', meaning: 'Define o formato de saída.' },
+  { text: 'wide', meaning: 'Saída com informações adicionais, como nó e IP.' },
+];
+---
+
+<Layout title={lesson.title} description={lesson.title}>
+  <div class="mx-auto max-w-4xl px-4 py-12">
+    <a href={`${base}trilhas/`} class="text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400">&larr; Trilhas</a>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <span class={`rounded-lg px-2 py-1 text-xs font-semibold ${lesson.level === 'beginner' ? 'bg-emerald-100 text-emerald-800' : lesson.level === 'intermediate' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+        {lesson.level === 'beginner' ? 'Iniciante' : lesson.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
+      </span>
+      <span class="text-sm text-slate-500">~{lesson.estimatedMinutes} min</span>
+    </div>
+    <h1 class="text-display mt-4 mb-6">{lesson.title}</h1>
+
+    <ProgressButton client:load lessonId={lesson.id} />
+
+    <article class="prose prose-slate max-w-none dark:prose-invert">
+      <Content />
+    </article>
+
+    <CommandExplainer
+      client:load
+      command="kubectl get pods -n minha-aplicacao -o wide"
+      tokens={commandTokens}
+      where="Terminal Ubuntu no WSL2"
+      prerequisites={['Cluster acessível via kubectl', 'Namespace criado']}
+      expected="Lista de Pods com nome, status, reinicializações, idade, IP e nó."
+      validation="Confira se todos os Pods estão Running e Ready."
+      undo="Não há desfeita; get é uma operação somente leitura."
+      risk="Nenhum."
+      commonError="Esquecer -n e consultar o namespace default inadvertidamente."
+    />
+
+    <div class="mt-12">
+      <h2 class="text-headline mb-4">Quiz rápido</h2>
+      <Quiz client:load questions={quizQuestions} />
+    </div>
+  </div>
+</Layout>

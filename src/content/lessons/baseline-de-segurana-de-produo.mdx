@@ -1,0 +1,72 @@
+---
+id: lesson-040
+slug: baseline-de-segurana-de-produo
+title: Baseline de segurança de produção
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-039"]
+relatedLessons: ["lesson-041"]
+---
+
+# 34. Baseline de segurança de produção
+
+## Imagens
+
+- base mínima e suportada;
+- usuário não root;
+- versões/digests fixos;
+- scanner de vulnerabilidades;
+- SBOM;
+- assinatura e verificação quando possível;
+- sem ferramentas de debug desnecessárias.
+
+## Pods
+
+- `runAsNonRoot`;
+- `allowPrivilegeEscalation: false`;
+- capabilities removidas;
+- seccomp RuntimeDefault;
+- filesystem somente leitura;
+- requests/limits;
+- token de ServiceAccount desabilitado quando não usado;
+- probes e encerramento gracioso.
+
+## Cluster
+
+- RBAC mínimo;
+- autenticação corporativa e MFA;
+- auditoria;
+- criptografia de Secrets em repouso;
+- políticas de rede;
+- Pod Security restricted;
+- segregação de namespaces;
+- atualização de componentes;
+- proteção da API e do kubeconfig;
+- backups.
+
+## Rede
+
+Comece com deny-by-default e libere fluxos necessários. Atenção: a efetividade de NetworkPolicy depende do CNI.
+
+## Supply chain
+
+- branch protection;
+- dependabot;
+- CodeQL;
+- revisão de actions;
+- permissões mínimas do `GITHUB_TOKEN`;
+- OIDC;
+- artefatos imutáveis;
+- aprovação de produção;
+- registro de digest.
+
+## Segredos
+
+- nunca em imagem, Git, log ou argumento de processo;
+- rotação;
+- validade curta;
+- separação por ambiente;
+- acesso auditável;
+- revogação testada.
+
+

@@ -1,0 +1,38 @@
+replicaCount:
+  api: 2
+  web: 2
+images:
+  api:
+    repository: lab/products-api
+    tag: 1.0.0
+    pullPolicy: IfNotPresent
+  web:
+    repository: lab/products-web
+    tag: 1.0.0
+    pullPolicy: IfNotPresent
+  postgres:
+    repository: postgres
+    tag: 17-alpine
+    pullPolicy: IfNotPresent
+database:
+  name: products
+  user: products_app
+  password: change-me-in-production
+  storage: 2Gi
+service:
+  apiPort: 80
+  webPort: 80
+ingress:
+  enabled: true
+  className: traefik
+  host: ""
+resources:
+  api:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  web:
+    requests: {cpu: 25m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+  postgres:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}

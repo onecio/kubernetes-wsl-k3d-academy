@@ -1,0 +1,111 @@
+---
+id: lesson-016
+slug: volumes-e-persistncia
+title: Volumes e persistência
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-015"]
+relatedLessons: ["lesson-017"]
+---
+
+# 14. Volumes e persistência
+
+## 14.1 Por que volume existe
+
+O filesystem gravável do contêiner é efêmero. Ao substituir o contêiner, dados podem desaparecer. Volumes fornecem armazenamento compartilhado ou persistente.
+
+## 14.2 Volumes efêmeros
+
+### emptyDir
+
+Criado quando o Pod nasce e removido quando o Pod deixa o nó. Sobrevive ao reinício de um contêiner dentro do mesmo Pod, mas não à remoção do Pod.
+
+```yaml
+volumes:
+  - name: cache
+    emptyDir:
+      sizeLimit: 1Gi
+```
+
+Usos: cache, arquivos temporários e troca entre sidecars.
+
+### ConfigMap e Secret como volume
+
+```yaml
+volumes:
+  - name: config
+    configMap: {name: app-config}
+  - name: credentials
+    secret: {secretName: app-secret}
+```
+
+### projected
+
+Combina ConfigMap, Secret, ServiceAccountToken e Downward API em um volume.
+
+## 14.3 Volumes ligados ao nó
+
+### hostPath
+
+Monta um caminho do nó. É poderoso e perigoso, cria dependência do host e pode expor arquivos sensíveis. Evite para aplicações comuns em produção.
+
+### local PersistentVolume
+
+Representa armazenamento local de um nó com agendamento consciente. Se o nó falhar, o dado não migra automaticamente.
+
+## 14.4 Persistência com PV e PVC
+
+- **PersistentVolume (PV):** capacidade de armazenamento oferecida ao cluster.
+- **PersistentVolumeClaim (PVC):** pedido feito pela aplicação.
+- **StorageClass:** forma de provisionar volumes dinamicamente.
+
+Exemplo:
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+```
+
+Montagem:
+
+```yaml
+volumeMounts:
+  - name: data
+    mountPath: /data
+volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: data
+```
+
+## 14.5 Modos de acesso
+
+- `ReadWriteOnce` (RWO): leitura/escrita por um nó.
+- `ReadWriteOncePod` (RWOP): leitura/escrita por um único Pod.
+- `ReadOnlyMany` (ROX): leitura por vários nós.
+- `ReadWriteMany` (RWX): leitura/escrita por vários nós, depende do storage.
+
+O modo solicitado não garante que o backend suporte o comportamento desejado. Verifique o CSI e o provedor.
+
+## 14.6 Reclaim policy
+
+- `Delete`: volume é removido quando a claim é liberada, conforme a classe.
+- `Retain`: preserva dados para recuperação manual.
+
+## 14.7 SQLite
+
+SQLite é um arquivo local. No laboratório, use um único Pod de backend e estratégia `Recreate`. Não escale várias réplicas gravando no mesmo arquivo sem arquitetura específica. SQLite é ótimo para aplicações simples e edge, mas não substitui automaticamente PostgreSQL em sistemas concorrentes.
+
+## 14.8 Bancos de dados em produção
+
+Para PostgreSQL/MySQL críticos, prefira serviço gerenciado ou operador maduro, backups testados, replicação, monitoramento, política de recuperação e volumes adequados. Um StatefulSet de uma réplica demonstra Kubernetes, mas não fornece alta disponibilidade.
+
+

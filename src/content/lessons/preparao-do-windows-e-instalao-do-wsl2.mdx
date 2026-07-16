@@ -1,0 +1,106 @@
+---
+id: lesson-005
+slug: preparao-do-windows-e-instalao-do-wsl2
+title: Preparação do Windows e instalação do WSL2
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-004"]
+relatedLessons: ["lesson-006"]
+---
+
+# 4. Preparação do Windows e instalação do WSL2
+
+## 4.1 Verificar virtualização
+
+No Gerenciador de Tarefas, abra **Desempenho → CPU** e confirme que “Virtualização” aparece habilitada. Caso contrário, habilite Intel VT-x ou AMD-V no firmware/BIOS.
+
+## 4.2 Instalar WSL2 e Ubuntu
+
+Abra o PowerShell como administrador:
+
+```powershell
+wsl --update
+wsl --set-default-version 2
+wsl --install -d Ubuntu-24.04
+```
+
+Reinicie o Windows se solicitado. Abra o Ubuntu, defina usuário e senha e valide no PowerShell:
+
+```powershell
+wsl --version
+wsl -l -v
+```
+
+A coluna `VERSION` da distribuição deve mostrar `2`.
+
+## 4.3 Habilitar systemd quando necessário
+
+Dentro do Ubuntu:
+
+```bash
+systemctl is-system-running
+```
+
+Se o systemd não estiver ativo, edite:
+
+```bash
+sudo nano /etc/wsl.conf
+```
+
+Conteúdo:
+
+```ini
+[boot]
+systemd=true
+```
+
+No PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+Abra o Ubuntu novamente e valide:
+
+```bash
+systemctl status
+```
+
+## 4.4 Limitar recursos do WSL
+
+Crie `C:\Users\SEU_USUARIO\.wslconfig`:
+
+```ini
+[wsl2]
+memory=8GB
+processors=4
+swap=4GB
+
+[experimental]
+autoMemoryReclaim=gradual
+```
+
+Use valores proporcionais ao computador. Para uma máquina com 8 GB de RAM total, reduza o laboratório para um agente e reserve cerca de 4 GB ao WSL.
+
+Aplique:
+
+```powershell
+wsl --shutdown
+```
+
+## 4.5 Local correto para projetos
+
+Use o filesystem Linux:
+
+```bash
+mkdir -p ~/dev
+cd ~/dev
+```
+
+Evite builds intensivos em `/mnt/c`, pois o acesso entre os filesystems Windows e Linux pode ser mais lento e causar problemas com eventos de arquivos. Para abrir a pasta no Explorer:
+
+```bash
+explorer.exe .
+```
+
+

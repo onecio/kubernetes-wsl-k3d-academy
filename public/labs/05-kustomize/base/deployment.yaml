@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: homepage}}
+  template:
+    metadata: {labels: {app: homepage}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:stable-alpine
+          ports: [{name: http, containerPort: 8080}]
+          volumeMounts:
+            - {name: html, mountPath: /usr/share/nginx/html/index.html, subPath: index.html, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources: {requests: {cpu: 25m, memory: 32Mi}, limits: {cpu: 200m, memory: 128Mi}}
+          readinessProbe: {httpGet: {path: /, port: http}, initialDelaySeconds: 2}
+          livenessProbe: {httpGet: {path: /, port: http}, initialDelaySeconds: 10}
+      volumes:
+        - {name: html, configMap: {name: homepage-html}}
+        - {name: tmp, emptyDir: {sizeLimit: 64Mi}}

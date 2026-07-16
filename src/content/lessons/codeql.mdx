@@ -1,0 +1,68 @@
+---
+id: lesson-032
+slug: codeql
+title: CodeQL
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-031"]
+relatedLessons: ["lesson-033"]
+---
+
+# 27. CodeQL
+
+O nome correto é **CodeQL**. Ele constrói uma representação do código e executa consultas para identificar vulnerabilidades e erros. Resultados aparecem como alertas de code scanning.
+
+Disponibilidade depende do tipo de repositório e licenciamento: repositórios públicos têm suporte; repositórios privados de organização podem exigir GitHub Code Security.
+
+Workflow:
+
+
+
+```yaml
+name: CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '20 3 * * 1'
+permissions:
+  security-events: write
+  packages: read
+  actions: read
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+```
+
+
+## Default setup ou advanced setup
+
+- **Default setup:** recomendado para começar; menos manutenção.
+- **Advanced setup:** workflow configurável para matrizes, caminhos, builds e query suites.
+
+O exemplo usa `security-extended`, que encontra mais padrões, mas pode produzir mais falsos positivos. Crie processo de triagem, prazo por severidade e registro de risco quando um alerta não for corrigido imediatamente.
+
+CodeQL não substitui:
+
+- revisão humana;
+- testes de segurança dinâmica;
+- análise de dependências;
+- scanner de imagens;
+- threat modeling;
+- teste de autorização e lógica de negócio.
+
+

@@ -1,0 +1,79 @@
+---
+id: lesson-014
+slug: rede-service-dns-ingress-e-gateway
+title: "Rede: Service, DNS, Ingress e Gateway"
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-013"]
+relatedLessons: ["lesson-015"]
+---
+
+# 12. Rede: Service, DNS, Ingress e Gateway
+
+## Service ClusterIP
+
+É o tipo padrão. Cria endereço virtual interno estável.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata: {name: api}
+spec:
+  selector: {app: api}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+```
+
+Dentro do mesmo namespace, outro Pod acessa `http://api`. Entre namespaces: `http://api.namespace.svc.cluster.local`.
+
+## NodePort
+
+Abre uma porta em cada nó. Útil em laboratório ou integrações específicas; normalmente não é a primeira escolha para exposição HTTP pública.
+
+## LoadBalancer
+
+Solicita um balanceador ao provedor de nuvem ou implementação local. Em K3d, o load balancer do K3d e o Ingress são mais convenientes.
+
+## ExternalName
+
+Cria um alias DNS para nome externo. Não faz proxy e requer atenção a TLS e resolução.
+
+## Service headless
+
+Com `clusterIP: None`, retorna endereços dos Pods. É comum com StatefulSet.
+
+## Ingress
+
+Ingress define rotas HTTP/HTTPS, mas precisa de um Ingress Controller, como Traefik.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: web}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: {name: http}
+```
+
+No laboratório sem host, acesse `http://localhost:8080`.
+
+## Gateway API
+
+Gateway API evolui conceitos de exposição com recursos como GatewayClass, Gateway e HTTPRoute. É mais expressiva e adequada a delegação entre equipes, mas depende de suporte do controlador. Aprenda Ingress primeiro e avalie Gateway API para arquiteturas modernas.
+
+## Fluxo de uma requisição
+
+Navegador → porta 8080 do Windows/WSL → load balancer do K3d → Traefik → regra Ingress → Service → Pod selecionado.
+
+

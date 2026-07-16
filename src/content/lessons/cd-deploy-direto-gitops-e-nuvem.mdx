@@ -1,0 +1,52 @@
+---
+id: lesson-034
+slug: cd-deploy-direto-gitops-e-nuvem
+title: "CD: deploy direto, GitOps e nuvem"
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-033"]
+relatedLessons: ["lesson-035"]
+---
+
+# 29. CD: deploy direto, GitOps e nuvem
+
+## Deploy direto
+
+O workflow acessa a API e executa Helm ou kubectl. É simples, mas o runner recebe poder sobre o cluster.
+
+O exemplo `deploy-helm.yaml` usa kubeconfig em Secret apenas como laboratório. Para produção:
+
+- GitHub Environment com aprovação;
+- conta de serviço dedicada e RBAC mínimo;
+- credencial curta via OIDC;
+- cluster privado acessado por runner controlado;
+- logs e auditoria;
+- bloqueio de deploy concorrente.
+
+## GitOps
+
+No GitOps, o pipeline atualiza o repositório de configuração e um controlador, como Argo CD ou Flux, reconcilia o cluster. Vantagens:
+
+- cluster puxa mudanças em vez de aceitar acesso amplo externo;
+- histórico declarativo;
+- detecção de drift;
+- rollback por Git;
+- separação entre build e deploy.
+
+## OIDC com nuvem
+
+GitHub Actions pode obter token de curta duração do provedor em vez de armazenar chave estática. Configure relação de confiança restrita por organização, repositório, branch e environment.
+
+## Ambientes
+
+Estratégia típica:
+
+```text
+pull request → CI → imagem candidata → ambiente efêmero
+main         → staging automático
+release tag  → produção com aprovação
+```
+
+Nunca promova reconstruindo código diferente. Promova o mesmo digest de imagem validado.
+
+

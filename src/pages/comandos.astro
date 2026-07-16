@@ -1,0 +1,73 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CommandExplainer from '../components/CommandExplainer';
+
+const commands = [
+  {
+    command: 'kubectl get pods -n minha-aplicacao -o wide',
+    tokens: [
+      { text: 'kubectl', meaning: 'Cliente da API Kubernetes.' },
+      { text: 'get', meaning: 'Solicita a listagem de recursos.' },
+      { text: 'pods', meaning: 'Recurso consultado.' },
+      { text: '-n', meaning: 'Define o namespace a ser consultado.' },
+      { text: 'minha-aplicacao', meaning: 'Namespace alvo.' },
+      { text: '-o', meaning: 'Define o formato de saída.' },
+      { text: 'wide', meaning: 'Saída com informações adicionais, como nó e IP.' },
+    ],
+    where: 'Terminal Ubuntu no WSL2',
+    prerequisites: ['Cluster acessível via kubectl', 'Namespace criado'],
+    expected: 'Lista de Pods com nome, status, reinicializações, idade, IP e nó.',
+    validation: 'Confira se todos os Pods estão Running e Ready.',
+    undo: 'Não há desfeita; get é uma operação somente leitura.',
+    risk: 'Nenhum.',
+    commonError: 'Esquecer -n e consultar o namespace default inadvertidamente.',
+  },
+  {
+    command: 'kubectl apply -f manifests/all.yaml',
+    tokens: [
+      { text: 'kubectl', meaning: 'Cliente da API Kubernetes.' },
+      { text: 'apply', meaning: 'Cria ou atualiza recursos declarativamente.' },
+      { text: '-f', meaning: 'Indica o arquivo ou diretório a ser aplicado.' },
+      { text: 'manifests/all.yaml', meaning: 'Caminho do manifesto.' },
+    ],
+    where: 'Terminal Ubuntu no WSL2',
+    prerequisites: ['Manifesto válido', 'Permissão para criar recursos'],
+    expected: 'Recursos declarados no YAML são criados ou atualizados.',
+    validation: 'Execute kubectl get para verificar os recursos.',
+    undo: 'kubectl delete -f manifests/all.yaml',
+    risk: 'Pode sobrescrever configurações existentes.',
+    commonError: 'Aplicar em contexto ou namespace errado.',
+  },
+  {
+    command: 'helm upgrade --install products products -n products-helm --create-namespace -f values-dev.yaml',
+    tokens: [
+      { text: 'helm', meaning: 'Gerenciador de pacotes Kubernetes.' },
+      { text: 'upgrade', meaning: 'Atualiza uma release existente.' },
+      { text: '--install', meaning: 'Instala se a release não existir.' },
+      { text: 'products', meaning: 'Nome da release.' },
+      { text: 'products', meaning: 'Caminho do Chart.' },
+      { text: '-n', meaning: 'Namespace da release.' },
+      { text: '--create-namespace', meaning: 'Cria o namespace se não existir.' },
+      { text: '-f', meaning: 'Arquivo de valores a ser usado.' },
+    ],
+    where: 'Terminal Ubuntu no WSL2',
+    prerequisites: ['Helm instalado', 'Chart validado'],
+    expected: 'Release instalada ou atualizada no namespace indicado.',
+    validation: 'helm list -n products-helm',
+    undo: 'helm uninstall products -n products-helm',
+    risk: 'Upgrade pode introduzir mudanças incompatíveis.',
+    commonError: 'Esquecer -f e aplicar valores padrão em produção.',
+  },
+];
+---
+
+<Layout title="Comandos" description="Explorador de comandos kubectl, helm e k3d com explicação campo a campo.">
+  <div class="mx-auto max-w-4xl px-4 py-12">
+    <h1 class="text-display mb-4">Comandos essenciais</h1>
+    <p class="mb-10 text-lg text-slate-600 dark:text-slate-400">Clique em cada parte do comando para entender sua função, resultado esperado, validação e erros comuns.</p>
+
+    {commands.map((cmd) => (
+      <CommandExplainer client:load {...cmd} />
+    ))}
+  </div>
+</Layout>

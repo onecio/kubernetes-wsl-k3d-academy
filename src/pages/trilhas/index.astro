@@ -1,0 +1,48 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import tracks from '../../data/tracks.json';
+import lessons from '../../data/lessons.json';
+import type { Lesson } from '../../types';
+
+const base = import.meta.env.GH_PAGES_BASE || '/';
+
+function findLessons(ids: string[]): Lesson[] {
+  return (ids
+    .map((id) => (lessons as Lesson[]).find((l) => l.id === id))
+    .filter((l) => l !== undefined)) as Lesson[];
+}
+---
+
+<Layout title="Trilhas de aprendizagem" description="Escolha uma trilha e aprenda Kubernetes do zero ao SRE de forma progressiva.">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <h1 class="text-display mb-4">Trilhas de aprendizagem</h1>
+    <p class="mb-10 max-w-2xl text-lg text-slate-600 dark:text-slate-400">Cada trilha é um caminho ordenado de lições e laboratórios. Siga na ordem ou escolha o tema que precisa dominar.</p>
+
+    <div class="space-y-8">
+      {tracks.map((t) => {
+        const tls = findLessons(t.lessonIds);
+        return (
+          <article class="card p-6">
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+              <span class={`rounded-lg px-2 py-1 text-xs font-semibold ${t.level === 'beginner' ? 'bg-emerald-100 text-emerald-800' : t.level === 'intermediate' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+                {t.level === 'beginner' ? 'Iniciante' : t.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
+              </span>
+              <span class="text-sm text-slate-500">~{tls.reduce((acc, l) => acc + l.estimatedMinutes, 0)} min</span>
+            </div>
+            <h2 class="text-headline mb-2"><a href={`${base}trilhas/${t.slug}/`} class="hover:text-blue-600 dark:hover:text-blue-400">{t.title}</a></h2>
+            <p class="mb-4 text-slate-600 dark:text-slate-400">{t.description}</p>
+            <ol class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {tls.map((l) => (
+                <li>
+                  <a href={`${base}licao/${l.slug}/`} class="block rounded-lg border border-slate-200 bg-white p-3 text-sm hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700">
+                    {l.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</Layout>

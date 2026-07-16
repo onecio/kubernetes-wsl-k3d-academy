@@ -1,0 +1,522 @@
+{
+  "generated": "2026-07-12",
+  "file_count": 86,
+  "files": [
+    {
+      "path": "00-cluster/create-cluster.sh",
+      "bytes": 381,
+      "lines": 13,
+      "sha256": "72eaf5791411e14ae62d1fbe369c57108c6083c449a60a0b7712cdf90e29ad70"
+    },
+    {
+      "path": "00-cluster/delete-cluster.sh",
+      "bytes": 66,
+      "lines": 3,
+      "sha256": "6f0a208a15eb31c3dde3016da33dbfe76b032d371b1f5b95848fcbf7ed5ef29a"
+    },
+    {
+      "path": "00-cluster/import-image.sh",
+      "bytes": 145,
+      "lines": 7,
+      "sha256": "c725f7e4ff00e1020edf225e4ae8771bad14787bd38ddd6b2bdfab8ec1cd0e96"
+    },
+    {
+      "path": "00-cluster/k3d-cluster.yaml",
+      "bytes": 468,
+      "lines": 27,
+      "sha256": "c03c784a8c008980eb74b7df7e8e40d62ba6dc6aedf0a4e0caa3ca7047fa2d6a"
+    },
+    {
+      "path": "00-cluster/start-cluster.sh",
+      "bytes": 183,
+      "lines": 6,
+      "sha256": "6c0dae0fb5f1620fc5476cec9ae31d72c9dded8f15941af67d6dd92dcff6d899"
+    },
+    {
+      "path": "00-cluster/stop-cluster.sh",
+      "bytes": 64,
+      "lines": 3,
+      "sha256": "3d27e9ea14ac3a619ae8233eb5c0eeb06e2c73c35be2a16abe6cf3dad4a459bd"
+    },
+    {
+      "path": "00-cluster/validate-cluster.sh",
+      "bytes": 430,
+      "lines": 21,
+      "sha256": "38cfa6f6d735109cf262d61542ab943da7b7c296ec785346c7d718a6ffad4267"
+    },
+    {
+      "path": "01-homepage/cleanup.sh",
+      "bytes": 92,
+      "lines": 3,
+      "sha256": "6ece91cffd26c417dd67bdfb92016c0fa1dab6e6366e069cf14d497b46843ba8"
+    },
+    {
+      "path": "01-homepage/deploy.sh",
+      "bytes": 291,
+      "lines": 7,
+      "sha256": "c2cd8d5a3c57659902a4f413636c2cfeffc94fa2e335b09d1ca7416c054107e1"
+    },
+    {
+      "path": "01-homepage/manifests/all.yaml",
+      "bytes": 3652,
+      "lines": 141,
+      "sha256": "a3ae57ad24dec39d65c8baf4ac16a33a74cc554f4f812339e9624172709ab9e6"
+    },
+    {
+      "path": "01-homepage/test.sh",
+      "bytes": 209,
+      "lines": 5,
+      "sha256": "bb99c582070d1a189d03103a62760b6799cf2c25b640a83efbae2d9dda12f939"
+    },
+    {
+      "path": "02-notes-sqlite/backend/Dockerfile",
+      "bytes": 372,
+      "lines": 13,
+      "sha256": "18ecb0c480221a4ab74c1bc42b78082b8c61ab09e1810c8df1a0eec7f991f5b9"
+    },
+    {
+      "path": "02-notes-sqlite/backend/app.py",
+      "bytes": 1662,
+      "lines": 59,
+      "sha256": "896de5378a2d358dedd0c824da38141faa9ca938f34162d5be32ea71617f93fd"
+    },
+    {
+      "path": "02-notes-sqlite/backend/requirements.txt",
+      "bytes": 43,
+      "lines": 2,
+      "sha256": "5347ae0ffa3570142681ffdf6fcedb850992f4d4ae923cfb173a3e3a51335205"
+    },
+    {
+      "path": "02-notes-sqlite/build-import-deploy.sh",
+      "bytes": 434,
+      "lines": 11,
+      "sha256": "a00121198891ddb309897364a9be35bc967e874c70dd00abd38c98bb3d32976c"
+    },
+    {
+      "path": "02-notes-sqlite/cleanup.sh",
+      "bytes": 89,
+      "lines": 3,
+      "sha256": "2deda272568dd8c04db25a7655e1e38e4723066ae12c4be13b4c2e118fd47201"
+    },
+    {
+      "path": "02-notes-sqlite/frontend/Dockerfile",
+      "bytes": 187,
+      "lines": 4,
+      "sha256": "c80c77df1b52b76b4ca9f584301d7e80e9d93113298356840b25e14a3f8f30df"
+    },
+    {
+      "path": "02-notes-sqlite/frontend/index.html",
+      "bytes": 1475,
+      "lines": 36,
+      "sha256": "bba8ae1480c92de9a9e3d642fd54d47a7b29b5fe531b19681f2912cc470942ae"
+    },
+    {
+      "path": "02-notes-sqlite/frontend/nginx.conf",
+      "bytes": 154,
+      "lines": 7,
+      "sha256": "83a9bd76bd82b0e0f2ad4aa8352bce7d35d4d7edb3414f050a0ccca2ca98b694"
+    },
+    {
+      "path": "02-notes-sqlite/manifests/all.yaml",
+      "bytes": 3972,
+      "lines": 171,
+      "sha256": "20d9e3c244d14fe6157833396fcae0977cdb1e3179564e7136e6f52424ab22ee"
+    },
+    {
+      "path": "02-notes-sqlite/test.sh",
+      "bytes": 352,
+      "lines": 9,
+      "sha256": "2140c3df0682e7c5e14e20a43f07ebc382a02864b41fe1d9b0a775bfe6f43b70"
+    },
+    {
+      "path": "03-products-postgres/backend/Dockerfile",
+      "bytes": 364,
+      "lines": 10,
+      "sha256": "1b5b8b1a62f81adec124ec6577f41b4b86331da4fac4f6f295e9b793bb7cb861"
+    },
+    {
+      "path": "03-products-postgres/backend/app.py",
+      "bytes": 2178,
+      "lines": 75,
+      "sha256": "169b668297a332e9cf333e8f9ec33ec58fea922ce61933c750e823fbef5463aa"
+    },
+    {
+      "path": "03-products-postgres/backend/requirements.txt",
+      "bytes": 66,
+      "lines": 3,
+      "sha256": "17ef71a30eb7b03c3850270d55c840ca3c0cefaf7a65c3e732ca896b231b8695"
+    },
+    {
+      "path": "03-products-postgres/build-import-deploy.sh",
+      "bytes": 539,
+      "lines": 11,
+      "sha256": "8faf9e3655bf004d4721c7ea014befbcca48ce614e33f4f2bc1a16ea3ba160d1"
+    },
+    {
+      "path": "03-products-postgres/cleanup.sh",
+      "bytes": 92,
+      "lines": 3,
+      "sha256": "a19ae033577f45828b1e39aa0be3e816e217703496f4ad13b1124eaa5c09e306"
+    },
+    {
+      "path": "03-products-postgres/frontend/Dockerfile",
+      "bytes": 187,
+      "lines": 4,
+      "sha256": "c80c77df1b52b76b4ca9f584301d7e80e9d93113298356840b25e14a3f8f30df"
+    },
+    {
+      "path": "03-products-postgres/frontend/index.html",
+      "bytes": 1350,
+      "lines": 10,
+      "sha256": "10874ae0df89911761db0e8690bcc1e7b2f919e6fc8e8ba631f5157a6a6a2d5e"
+    },
+    {
+      "path": "03-products-postgres/frontend/nginx.conf",
+      "bytes": 134,
+      "lines": 1,
+      "sha256": "ed320e17460f2d09919ec270acec03894e6e0498975d787ee4aa54025cc11657"
+    },
+    {
+      "path": "03-products-postgres/manifests/all.yaml",
+      "bytes": 5893,
+      "lines": 234,
+      "sha256": "98617ec03ee8af17ee792ad921cf504dbe77cf0b1ce0df200cc171df125b9df3"
+    },
+    {
+      "path": "03-products-postgres/mysql-variant.yaml",
+      "bytes": 1412,
+      "lines": 51,
+      "sha256": "f5d3cc1421c25a5a5d9b5f2aa69b04de4e3d37824934e27ace2d6415f86dcbae"
+    },
+    {
+      "path": "03-products-postgres/test.sh",
+      "bytes": 296,
+      "lines": 8,
+      "sha256": "a60d87d128588ece2be70cbf0fb5265a79566a16a36518e2ecc263fd64aef0a9"
+    },
+    {
+      "path": "04-microservices/build-import-deploy.sh",
+      "bytes": 608,
+      "lines": 10,
+      "sha256": "0434d740169405fbc773493b7c829b865b953a31f88020572014dc559d7c0a1d"
+    },
+    {
+      "path": "04-microservices/catalog/Dockerfile",
+      "bytes": 364,
+      "lines": 10,
+      "sha256": "1b5b8b1a62f81adec124ec6577f41b4b86331da4fac4f6f295e9b793bb7cb861"
+    },
+    {
+      "path": "04-microservices/catalog/app.py",
+      "bytes": 1695,
+      "lines": 48,
+      "sha256": "e15d4eb8417a8d955ef631d7f65b1ee224dd51d40381b67bb6cbf14f66d9ca9a"
+    },
+    {
+      "path": "04-microservices/catalog/requirements.txt",
+      "bytes": 80,
+      "lines": 4,
+      "sha256": "82c53923b96b243b17d088b8ce7df388e81f11f26eee1a0eac2bee17fcb8a5f3"
+    },
+    {
+      "path": "04-microservices/cleanup.sh",
+      "bytes": 93,
+      "lines": 3,
+      "sha256": "405e222a2c087e838c10aec3a24bc44445a31a2961c8bc39581837da15ea4860"
+    },
+    {
+      "path": "04-microservices/frontend/Dockerfile",
+      "bytes": 187,
+      "lines": 4,
+      "sha256": "c80c77df1b52b76b4ca9f584301d7e80e9d93113298356840b25e14a3f8f30df"
+    },
+    {
+      "path": "04-microservices/frontend/index.html",
+      "bytes": 1633,
+      "lines": 9,
+      "sha256": "c061821d700292bd47c4153d86ca5c67f5711372cfbdd248a2f7d2585b193ab6"
+    },
+    {
+      "path": "04-microservices/frontend/nginx.conf",
+      "bytes": 134,
+      "lines": 1,
+      "sha256": "ed320e17460f2d09919ec270acec03894e6e0498975d787ee4aa54025cc11657"
+    },
+    {
+      "path": "04-microservices/gateway/Dockerfile",
+      "bytes": 364,
+      "lines": 10,
+      "sha256": "1b5b8b1a62f81adec124ec6577f41b4b86331da4fac4f6f295e9b793bb7cb861"
+    },
+    {
+      "path": "04-microservices/gateway/app.py",
+      "bytes": 1107,
+      "lines": 22,
+      "sha256": "3309af7260e36bb550883a4270d6fc1c019b4d08cc6fb2aa90a4bcedc625706c"
+    },
+    {
+      "path": "04-microservices/gateway/requirements.txt",
+      "bytes": 57,
+      "lines": 3,
+      "sha256": "5bbd343cde960561c956e8e534795d17e1eae0f6f8c126b5a13083053eb93400"
+    },
+    {
+      "path": "04-microservices/manifests/all.yaml",
+      "bytes": 7928,
+      "lines": 222,
+      "sha256": "4994f12d4cb4478701acd999d062924801be24069c0949d568a00f47206994b0"
+    },
+    {
+      "path": "04-microservices/orders/Dockerfile",
+      "bytes": 364,
+      "lines": 10,
+      "sha256": "1b5b8b1a62f81adec124ec6577f41b4b86331da4fac4f6f295e9b793bb7cb861"
+    },
+    {
+      "path": "04-microservices/orders/app.py",
+      "bytes": 1875,
+      "lines": 42,
+      "sha256": "dd4ad679eb2755dbf7a86bbb0e91bf7d944f3ce9953c1190b2ffb741bdba51eb"
+    },
+    {
+      "path": "04-microservices/orders/requirements.txt",
+      "bytes": 80,
+      "lines": 4,
+      "sha256": "82c53923b96b243b17d088b8ce7df388e81f11f26eee1a0eac2bee17fcb8a5f3"
+    },
+    {
+      "path": "04-microservices/test.sh",
+      "bytes": 498,
+      "lines": 8,
+      "sha256": "9581553384674614bc98bb252b2d1b6fa37669a2cb6c9ddb58afe3058126fb33"
+    },
+    {
+      "path": "05-kustomize/README.md",
+      "bytes": 204,
+      "lines": 15,
+      "sha256": "8f82a81b06b8d8893765594ca55ec40320561151a77171b7df5f0d38976ec9d1"
+    },
+    {
+      "path": "05-kustomize/base/configmap.yaml",
+      "bytes": 231,
+      "lines": 7,
+      "sha256": "c0b623ee9ce12717863ae6fcc6429bed556fd7431de47b0e1998ec6473c6765d"
+    },
+    {
+      "path": "05-kustomize/base/deployment.yaml",
+      "bytes": 1193,
+      "lines": 31,
+      "sha256": "2dc7f247284a03e2b9473966811d3d61f3478b23be32a7ffa0ea0be7fbcac7f5"
+    },
+    {
+      "path": "05-kustomize/base/ingress.yaml",
+      "bytes": 251,
+      "lines": 9,
+      "sha256": "318ab8f822e5effd15f3adeb0b5145d6f2f180f358fdab987f86ad1bffde882c"
+    },
+    {
+      "path": "05-kustomize/base/kustomization.yaml",
+      "bytes": 241,
+      "lines": 11,
+      "sha256": "8ed18b7d924f3c92f6221123844705c19eb35f8a3df106e6b046095f5953f0fa"
+    },
+    {
+      "path": "05-kustomize/base/service.yaml",
+      "bytes": 141,
+      "lines": 4,
+      "sha256": "9cd76ed34b78965c62a00be4996317bd569f6f17c13ab802bb5b94b6b9838d6d"
+    },
+    {
+      "path": "05-kustomize/overlays/dev/kustomization.yaml",
+      "bytes": 276,
+      "lines": 12,
+      "sha256": "34cdd491075b7ca81c5fbe3cbf851f8a4de85057b0e73c6700a49b338cd3691e"
+    },
+    {
+      "path": "05-kustomize/overlays/dev/namespace.yaml",
+      "bytes": 227,
+      "lines": 8,
+      "sha256": "0c15077a42b34afe484be67ab3e8c128fef8bd365eff28d4cdf05ec39493f6e2"
+    },
+    {
+      "path": "05-kustomize/overlays/prod/kustomization.yaml",
+      "bytes": 425,
+      "lines": 17,
+      "sha256": "595539313836a12a6ed9fa7db88d84645372287f697902127c3cb75ac99863de"
+    },
+    {
+      "path": "05-kustomize/overlays/prod/namespace.yaml",
+      "bytes": 228,
+      "lines": 8,
+      "sha256": "6130817c48d21f4d927ca0a35f8b4f0eef7f5a4d1a90f44c21327aa06de68ba6"
+    },
+    {
+      "path": "06-helm/README.md",
+      "bytes": 366,
+      "lines": 10,
+      "sha256": "64fd48362cc206f1a35f42e1ed211c007af22f217627ec70839957b48478a15d"
+    },
+    {
+      "path": "06-helm/products/Chart.yaml",
+      "bytes": 214,
+      "lines": 8,
+      "sha256": "0b063ab68ddf9a9580b3f5e59f0a6e32e268512e4bbec81fcd52a0640f481a64"
+    },
+    {
+      "path": "06-helm/products/templates/NOTES.txt",
+      "bytes": 160,
+      "lines": 7,
+      "sha256": "3ade30d0e37d14003192fa30b2cd500db9cc9aa39975b1fbf7bd225f9f6cc445"
+    },
+    {
+      "path": "06-helm/products/templates/_helpers.tpl",
+      "bytes": 418,
+      "lines": 8,
+      "sha256": "1415fcdfba1cf4a3be6b8a5b339b3a90e0391ba7cdd3be8cba23f42973af8180"
+    },
+    {
+      "path": "06-helm/products/templates/api.yaml",
+      "bytes": 1704,
+      "lines": 42,
+      "sha256": "cc1019a9144e35a9344abbc84d79030093e2aa725880854046f4f3d1026f2fce"
+    },
+    {
+      "path": "06-helm/products/templates/ingress.yaml",
+      "bytes": 654,
+      "lines": 22,
+      "sha256": "df79bf938e15684ba8b1282f84d1940a05921e3ef8cfcea5fef23677e47ca8da"
+    },
+    {
+      "path": "06-helm/products/templates/postgres.yaml",
+      "bytes": 2127,
+      "lines": 55,
+      "sha256": "f0990d313fc37b2071e1b4ca7ad30d1619c486ba44aa73fab2be836cbfb1329e"
+    },
+    {
+      "path": "06-helm/products/templates/secret.yaml",
+      "bytes": 522,
+      "lines": 12,
+      "sha256": "352b68df921310ee794dce26f2253eac04f4400cce063a5ee3d5c948e422dd03"
+    },
+    {
+      "path": "06-helm/products/templates/web.yaml",
+      "bytes": 1616,
+      "lines": 41,
+      "sha256": "8042aadc1ecac55548cbd1dd4490eee5585384bfbf75fea82f8ba51aa6d8d4ad"
+    },
+    {
+      "path": "06-helm/products/values-dev.yaml",
+      "bytes": 76,
+      "lines": 2,
+      "sha256": "1c27a5bc1b89be69313c796680ac27363a8410091c4bb08007ef59dcdc89e4a2"
+    },
+    {
+      "path": "06-helm/products/values-prod-example.yaml",
+      "bytes": 171,
+      "lines": 5,
+      "sha256": "7d4d39926d9b9274346ed141d14a709524ac1221e082b38560c198139707ccea"
+    },
+    {
+      "path": "06-helm/products/values.yaml",
+      "bytes": 756,
+      "lines": 38,
+      "sha256": "3ad3f3b51e7a3a2698973213c7a8da1849a79d6bb63d9d563bfa8e5c3a8ebae5"
+    },
+    {
+      "path": "07-cicd/.github/dependabot.yml",
+      "bytes": 321,
+      "lines": 11,
+      "sha256": "81a84252ca15ca0abdd71e6a922ea1629b4a53a342ae7c7cafe6d65d1cdc4d00"
+    },
+    {
+      "path": "07-cicd/.github/workflows/build-push-ghcr.yaml",
+      "bytes": 1112,
+      "lines": 39,
+      "sha256": "a1f659b334923cb0b4c7f7c6b94a2cd8b16d3d94980de65d82baebe72172ab58"
+    },
+    {
+      "path": "07-cicd/.github/workflows/ci.yaml",
+      "bytes": 638,
+      "lines": 22,
+      "sha256": "732be86f8e7a140da2ed48b8169afdb97584cffda6dabcb4adf134004b4c0147"
+    },
+    {
+      "path": "07-cicd/.github/workflows/codeql.yaml",
+      "bytes": 582,
+      "lines": 27,
+      "sha256": "e6012b5119ec365cba7ac0f3b688c821107bb593c3251cf922b9ba83adbfd1c6"
+    },
+    {
+      "path": "07-cicd/.github/workflows/deploy-helm.yaml",
+      "bytes": 1279,
+      "lines": 35,
+      "sha256": "ac9a137f2620b1acb5316fa62502f50c4547e9576eaf7985db62fc03e7b74db5"
+    },
+    {
+      "path": "07-cicd/.github/workflows/deploy-kustomize.yaml",
+      "bytes": 739,
+      "lines": 19,
+      "sha256": "9d1257f35d9a375caddca6d83e5fc1c0f685067a8fd6a83a988cc1e90a0e8045"
+    },
+    {
+      "path": "07-cicd/README.md",
+      "bytes": 440,
+      "lines": 13,
+      "sha256": "061c7259206874e08bcbb4c9109f6287b08d6a551e3e88d4661d4554aa5da6e8"
+    },
+    {
+      "path": "08-security-operations/backup-postgres.sh",
+      "bytes": 351,
+      "lines": 7,
+      "sha256": "4ff1e8b556d39e8da8021616ca6d78c39a7789cef97a9b700ec2c0f9f9fbb4fc"
+    },
+    {
+      "path": "08-security-operations/network-policies.yaml",
+      "bytes": 872,
+      "lines": 30,
+      "sha256": "bb8cd56f2df5629c80e5c8426ec99ae9f08cc4f515c5adce1414add6cd6d866a"
+    },
+    {
+      "path": "08-security-operations/rbac-readonly.yaml",
+      "bytes": 695,
+      "lines": 18,
+      "sha256": "7f125ea4c4a2145ce2a84c3420f5b0875e7666ad6292a97378d7f7a4d641a761"
+    },
+    {
+      "path": "08-security-operations/restore-postgres-example.sh",
+      "bytes": 318,
+      "lines": 6,
+      "sha256": "934f1e03b6026fad1a36c9fc48df5b6b4e344dc7dc1c8d4b9a92b01b159b5348"
+    },
+    {
+      "path": "08-security-operations/rollout-runbook.sh",
+      "bytes": 739,
+      "lines": 17,
+      "sha256": "26951b94c0c433677bec27fc75015a8b5159cff45680f4d656225ad2e1e7c857"
+    },
+    {
+      "path": "08-security-operations/security-baseline.yaml",
+      "bytes": 1080,
+      "lines": 43,
+      "sha256": "11060b41937b20728260a9db63a2e41e107c0309643b183fa83545ae1a4db15b"
+    },
+    {
+      "path": "08-security-operations/troubleshooting.sh",
+      "bytes": 465,
+      "lines": 8,
+      "sha256": "7c45b06090bbc3f1db927614830abc32d0f29db82c26aa55aa27a6b83d81cb1c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1783,
+      "lines": 31,
+      "sha256": "34468b507894c7390dc038744b5afb44d4f1e3df1616a2e35fe596ea89e8d383"
+    },
+    {
+      "path": "VALIDATION_REPORT.md",
+      "bytes": 1540,
+      "lines": 30,
+      "sha256": "c9dfd38332509e2750842cebee0504fb3cde9ea1c553cd25ebdd7c273bff3f19"
+    }
+  ]
+}

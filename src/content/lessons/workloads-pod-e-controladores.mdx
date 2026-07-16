@@ -1,0 +1,98 @@
+---
+id: lesson-013
+slug: workloads-pod-e-controladores
+title: "Workloads: Pod e controladores"
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-012"]
+relatedLessons: ["lesson-014"]
+---
+
+# 11. Workloads: Pod e controladores
+
+## Pod
+
+Pod é a menor unidade agendada. Contêineres no mesmo Pod compartilham rede e podem compartilhar volumes. Use múltiplos contêineres no mesmo Pod quando eles formam uma unidade inseparável, como aplicação e sidecar de proxy ou coleta.
+
+Evite criar Pods soltos em produção. Se o Pod desaparecer, nenhum controlador o recria.
+
+## ReplicaSet
+
+Mantém uma quantidade de Pods, mas normalmente é gerenciado por um Deployment. Não edite ReplicaSets de Deployment diretamente.
+
+## Deployment
+
+Indicado para aplicações stateless. Gerencia réplicas, atualização gradual e rollback.
+
+```bash
+kubectl get deployments
+kubectl rollout status deployment/minha-api
+kubectl rollout history deployment/minha-api
+kubectl rollout undo deployment/minha-api
+```
+
+## StatefulSet
+
+Indicado quando Pods precisam de identidade estável, ordem de criação ou volumes individuais. Bancos são exemplos didáticos, mas produção frequentemente utiliza serviço gerenciado ou operador especializado.
+
+Características:
+
+- nomes previsíveis: `postgres-0`, `postgres-1`;
+- `serviceName` associado a Service headless;
+- `volumeClaimTemplates` para PVC por réplica;
+- atualização ordenada.
+
+## DaemonSet
+
+Garante um Pod por nó elegível. Usado para agentes de log, monitoramento, CNI, CSI e segurança.
+
+```bash
+kubectl get daemonsets -A
+```
+
+## Job
+
+Executa uma tarefa até conclusão: migração, importação ou processamento em lote.
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata: {name: migration}
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: minha-api:1.2.0
+          command: ["python", "manage.py", "migrate"]
+```
+
+## CronJob
+
+Agenda Jobs recorrentes:
+
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: cleanup}
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: minha-app:1.0.0
+              command: ["python", "cleanup.py"]
+```
+
+Use timezone e comportamento de concorrência conscientemente. Não transforme CronJob em substituto de uma fila robusta para tarefas críticas.
+
+

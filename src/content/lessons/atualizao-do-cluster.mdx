@@ -1,0 +1,38 @@
+---
+id: lesson-036
+slug: atualizao-do-cluster
+title: Atualização do cluster
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-035"]
+relatedLessons: ["lesson-037"]
+---
+
+# 31. Atualização do cluster
+
+Separar atualização de aplicação de atualização do Kubernetes.
+
+## Laboratório K3d
+
+A forma mais segura é recriar:
+
+```bash
+k3d cluster create --config novo-cluster.yaml
+kubectl --context k3d-novo apply -k overlays/dev
+```
+
+Como o cluster é descartável, teste todos os artefatos e então exclua o antigo.
+
+## Produção
+
+1. consulte matriz de versões do provedor/distribuição;
+2. verifique APIs deprecadas;
+3. faça backup de datastore e workloads stateful;
+4. valide add-ons: CNI, CSI, Ingress, cert-manager, observabilidade;
+5. atualize uma versão minor por vez quando exigido;
+6. atualize control plane e depois workers conforme documentação;
+7. drene nós com cuidado:
+
+```bash
+kubectl cordon NODE
+kubectl drain NODE --ignore-daemonsets --delete-emptydir-data

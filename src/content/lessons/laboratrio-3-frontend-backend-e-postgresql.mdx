@@ -1,0 +1,181 @@
+---
+id: lesson-023
+slug: laboratrio-3-frontend-backend-e-postgresql
+title: Laboratório 3 — Frontend, backend e PostgreSQL
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-022"]
+relatedLessons: ["lesson-024"]
+---
+
+# 20. Laboratório 3 — Frontend, backend e PostgreSQL
+
+## Objetivo
+
+Separar computação stateless do estado:
+
+- duas réplicas da API;
+- duas réplicas do frontend;
+- PostgreSQL em StatefulSet;
+- Secret com credenciais;
+- PVC criado por `volumeClaimTemplates`;
+- Service headless para o banco.
+
+```text
+Browser → Ingress ─┬→ web Service → 2 frontends
+                   └→ API Service → 2 APIs → postgres Service → postgres-0 → PVC
+```
+
+## Código da API
+
+
+
+```python
+from __future__ import annotations
+
+import os
+import time
+from contextlib import contextmanager
+
+import psycopg
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+DATABASE_URL = os.environ["DATABASE_URL"]
+app = FastAPI(title="Products API", version="1.0.0")
+
+
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    price: float = Field(gt=0)
+
+
+@contextmanager
+def connection():
+    with psycopg.connect(DATABASE_URL) as conn:
+        yield conn
+
+
+def initialize() -> None:
+    last_error: Exception | None = None
+    for _ in range(30):
+        try:
+            with connection() as conn:
+                conn.execute(
+                    """CREATE TABLE IF NOT EXISTS products (
+                    id BIGSERIAL PRIMARY KEY,
+                    name VARCHAR(120) NOT NULL,
+                    price NUMERIC(12,2) NOT NULL CHECK (price > 0)
+                    )"""
+                )
+                conn.commit()
+            return
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            time.sleep(2)
+    raise RuntimeError("Banco indisponível") from last_error
+
+
+@app.on_event("startup")
+def startup() -> None:
+    initialize()
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    with connection() as conn:
+        conn.execute("SELECT 1").fetchone()
+    return {"status": "ok"}
+
+
+@app.get("/api/products")
+def list_products() -> list[dict[str, object]]:
+    with connection() as conn:
+        rows = conn.execute("SELECT id, name, price FROM products ORDER BY id DESC").fetchall()
+    return [{"id": row[0], "name": row[1], "price": float(row[2])} for row in rows]
+
+
+@app.post("/api/products", status_code=201)
+def create_product(product: ProductCreate) -> dict[str, object]:
+    with connection() as conn:
+        row = conn.execute(
+            "INSERT INTO products(name, price) VALUES (%s, %s) RETURNING id",
+            (product.name, product.price),
+        ).fetchone()
+        conn.commit()
+    if row is None:
+        raise HTTPException(status_code=500, detail="Falha ao criar produto")
+    return {"id": row[0], "name": product.name, "price": product.price}
+```
+
+
+## Secret didático
+
+```yaml
+stringData:
+  POSTGRES_DB: products
+  POSTGRES_USER: products_app
+  POSTGRES_PASSWORD: change-me-in-production
+  DATABASE_URL: postgresql://products_app:change-me-in-production@postgres:5432/products
+```
+
+Em produção, não deixe senha no Git. Use um secret manager e rotação.
+
+## Por que StatefulSet
+
+O Pod do banco recebe identidade `postgres-0` e um PVC estável. Mesmo se o Pod for recriado, o controlador associa novamente o volume.
+
+## Executar
+
+```bash
+cd kubernetes-wsl-k3d-labs/03-products-postgres
+./build-import-deploy.sh
+./test.sh
+```
+
+## Diagnosticar cada camada
+
+```bash
+kubectl get pods,services,statefulsets,pvc,ingress -n products
+kubectl logs statefulset/postgres -n products --tail=100
+kubectl logs deployment/products-api -n products --tail=100
+kubectl port-forward service/postgres 5432:5432 -n products
+```
+
+O port-forward do banco é apenas para diagnóstico local e deve ser encerrado após o uso.
+
+## Testar atualização gradual
+
+Crie uma nova tag da API, importe e atualize:
+
+```bash
+docker build -t lab/products-api:1.0.1 backend
+k3d image import lab/products-api:1.0.1 --cluster lab-k8s
+kubectl set image deployment/products-api api=lab/products-api:1.0.1 -n products
+kubectl rollout status deployment/products-api -n products --timeout=300s
+kubectl rollout history deployment/products-api -n products
+```
+
+## Rollback
+
+```bash
+kubectl rollout undo deployment/products-api -n products
+kubectl rollout status deployment/products-api -n products
+```
+
+## PostgreSQL ou MySQL
+
+O arquivo `mysql-variant.yaml` demonstra a troca do banco, mas o backend também precisa de driver e sintaxe de conexão MySQL. Kubernetes não elimina diferenças entre bancos; ele apenas orquestra os componentes.
+
+## Produção
+
+Para banco crítico, avalie:
+
+- PostgreSQL gerenciado da nuvem;
+- operador PostgreSQL com replicação e backups;
+- anti-affinity, PDB e múltiplas zonas;
+- backup lógico e físico testado;
+- criptografia, TLS e rotação de credenciais;
+- objetivos RPO e RTO.
+
+

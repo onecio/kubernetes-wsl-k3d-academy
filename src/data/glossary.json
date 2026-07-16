@@ -1,0 +1,140 @@
+[
+  {
+    "term": "API Server",
+    "translation": "Servidor de API",
+    "definition": "Endpoint central da API Kubernetes.",
+    "technical": "Componente do control plane que expõe a API REST do Kubernetes e processa todas as requisições via kubectl ou controladores."
+  },
+  {
+    "term": "Artifact",
+    "translation": "Artefato",
+    "definition": "Arquivo produzido ou usado em build/deploy.",
+    "technical": "Imagem de contêiner, manifesto YAML, Helm Chart, SBOM ou qualquer objeto de software resultante de um processo de build."
+  },
+  {
+    "term": "CNI",
+    "translation": "Interface de Rede de Contêineres",
+    "definition": "Padrão/plugin de rede de contêineres.",
+    "technical": "Container Network Interface: especificação e plugins que conectam Pods a redes no Kubernetes."
+  },
+  {
+    "term": "CSI",
+    "translation": "Interface de Armazenamento de Contêineres",
+    "definition": "Padrão/plugin de armazenamento.",
+    "technical": "Container Storage Interface: abstração que permite ao Kubernetes usar diferentes backends de armazenamento."
+  },
+  {
+    "term": "Controller",
+    "translation": "Controlador",
+    "definition": "Processo de reconciliação.",
+    "technical": "Loop contínuo que observa o estado desejado e executa ações para aproximá-lo do estado real."
+  },
+  {
+    "term": "CRD",
+    "translation": "Recurso Personalizado",
+    "definition": "Definição de novo tipo de recurso Kubernetes.",
+    "technical": "Custom Resource Definition: estende a API Kubernetes com novos tipos de objetos."
+  },
+  {
+    "term": "Desired state",
+    "translation": "Estado desejado",
+    "definition": "Estado declarado no spec.",
+    "technical": "Configuração que o usuário declara e que os controladores tentam manter no cluster."
+  },
+  {
+    "term": "Drift",
+    "translation": "Deriva",
+    "definition": "Diferença entre configuração desejada e estado real.",
+    "technical": "Quando o estado efetivo do cluster se afasta do declarado no Git ou em manifests."
+  },
+  {
+    "term": "GitOps",
+    "translation": "GitOps",
+    "definition": "Reconciliação do cluster a partir de configuração versionada em Git.",
+    "technical": "Prática de usar repositórios Git como fonte única da verdade e ferramentas como ArgoCD/Flux para aplicar mudanças."
+  },
+  {
+    "term": "Image digest",
+    "translation": "Digest da imagem",
+    "definition": "Identificador imutável do conteúdo da imagem.",
+    "technical": "Hash SHA-256 do conteúdo da imagem; garante que a mesma imagem seja usada em todos os ambientes."
+  },
+  {
+    "term": "Ingress Controller",
+    "translation": "Controlador de Ingress",
+    "definition": "Implementação que executa regras de Ingress.",
+    "technical": "Componente como Traefik, NGINX Ingress Controller ou HAProxy que processa objetos Ingress."
+  },
+  {
+    "term": "Kubeconfig",
+    "translation": "Kubeconfig",
+    "definition": "Arquivo de acesso a clusters.",
+    "technical": "Arquivo YAML com clusters, usuários e contextos usados pelo kubectl."
+  },
+  {
+    "term": "Node",
+    "translation": "Nó",
+    "definition": "Máquina do cluster.",
+    "technical": "Worker ou control plane que executa componentes do Kubernetes."
+  },
+  {
+    "term": "Operator",
+    "translation": "Operador",
+    "definition": "Controlador que automatiza ciclo de vida de aplicação complexa.",
+    "technical": "Padrão que combina CRDs e controladores para gerenciar aplicações stateful."
+  },
+  {
+    "term": "Pod",
+    "translation": "Pod",
+    "definition": "Unidade de execução agendada.",
+    "technical": "Menor unidade do Kubernetes; agrupa um ou mais contêineres que compartilham rede e volumes."
+  },
+  {
+    "term": "Reconciliation",
+    "translation": "Reconciliação",
+    "definition": "Processo contínuo de aproximar real e desejado.",
+    "technical": "Ação dos controladores de observar, comparar e corrigir o estado do cluster."
+  },
+  {
+    "term": "Release",
+    "translation": "Release",
+    "definition": "Instalação versionada gerenciada por Helm.",
+    "technical": "Uma instância de um Chart Helm implantada em um namespace."
+  },
+  {
+    "term": "RPO",
+    "translation": "Recovery Point Objective",
+    "definition": "Perda máxima de dados aceitável.",
+    "technical": "Quanto tempo de dados pode ser perdido em um desastre."
+  },
+  {
+    "term": "RTO",
+    "translation": "Recovery Time Objective",
+    "definition": "Tempo máximo de recuperação.",
+    "technical": "Quanto tempo o sistema pode ficar indisponível após uma falha."
+  },
+  {
+    "term": "SLO",
+    "translation": "Service Level Objective",
+    "definition": "Objetivo mensurável de confiabilidade.",
+    "technical": "Meta de disponibilidade ou performance acordada para um serviço."
+  },
+  {
+    "term": "Service",
+    "translation": "Serviço",
+    "definition": "Endpoint estável e balanceamento para Pods.",
+    "technical": "Recurso Kubernetes que expõe um conjunto de Pods como um endpoint de rede estável."
+  },
+  {
+    "term": "Stateful",
+    "translation": "Com estado",
+    "definition": "Depende de estado persistente/identidade.",
+    "technical": "Aplicação que precisa de identidade ou dados persistentes entre reinicializações."
+  },
+  {
+    "term": "Stateless",
+    "translation": "Sem estado",
+    "definition": "Instâncias substituíveis sem estado local necessário.",
+    "technical": "Aplicação em que qualquer instância pode ser removida e recriada sem perda de dados."
+  }
+]

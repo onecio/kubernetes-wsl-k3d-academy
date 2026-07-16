@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notas no Kubernetes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    form { display: flex; gap: .5rem; }
+    input { flex: 1; padding: .8rem; }
+    button { padding: .8rem 1rem; cursor: pointer; }
+    li { margin: .6rem 0; padding: .8rem; background: #f2f4f8; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Notas com SQLite persistente</h1>
+  <p>O frontend e a API são Pods diferentes. O banco SQLite fica em um PersistentVolumeClaim.</p>
+  <form id="form"><input id="text" maxlength="500" required placeholder="Digite uma nota"><button>Salvar</button></form>
+  <ul id="notes"></ul>
+  <script>
+    async function loadNotes() {
+      const response = await fetch('/api/notes');
+      const notes = await response.json();
+      document.getElementById('notes').innerHTML = notes.map(n => `<li>#${n.id} — ${n.text}</li>`).join('');
+    }
+    document.getElementById('form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const input = document.getElementById('text');
+      await fetch('/api/notes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: input.value})});
+      input.value = '';
+      await loadNotes();
+    });
+    loadNotes();
+  </script>
+</body>
+</html>

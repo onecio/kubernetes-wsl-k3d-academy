@@ -1,0 +1,19 @@
+name: Deploy with Kustomize
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  deploy:
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: azure/setup-kubectl@v4
+      - name: Configure kubeconfig
+        env: {KUBE_CONFIG_DATA: '${{ secrets.KUBE_CONFIG_DATA }}'}
+        run: mkdir -p ~/.kube && echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config && chmod 600 ~/.kube/config
+      - name: Preview
+        run: kubectl diff -k 05-kustomize/overlays/prod || test $? -eq 1
+      - name: Apply
+        run: kubectl apply -k 05-kustomize/overlays/prod
+      - name: Wait
+        run: kubectl rollout status deployment/homepage -n kustom-homepage-prod --timeout=180s

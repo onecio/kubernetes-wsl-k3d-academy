@@ -1,0 +1,148 @@
+---
+id: lesson-028
+slug: helm-na-prtica
+title: Helm na prática
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-027"]
+relatedLessons: ["lesson-029"]
+---
+
+# 24. Helm na prática
+
+Estrutura:
+
+```text
+products/
+├── Chart.yaml
+├── values.yaml
+├── values-dev.yaml
+└── templates/
+    ├── _helpers.tpl
+    ├── api.yaml
+    ├── web.yaml
+    ├── postgres.yaml
+    ├── secret.yaml
+    ├── ingress.yaml
+    └── NOTES.txt
+```
+
+## Chart.yaml
+
+
+
+```yaml
+apiVersion: v2
+name: products
+version: 0.1.0
+appVersion: "1.0.0"
+description: Aplicação didática com frontend, API e PostgreSQL
+home: https://example.invalid/products
+maintainers:
+  - name: Equipe de Plataforma
+```
+
+
+## values.yaml
+
+
+
+```yaml
+replicaCount:
+  api: 2
+  web: 2
+images:
+  api:
+    repository: lab/products-api
+    tag: 1.0.0
+    pullPolicy: IfNotPresent
+  web:
+    repository: lab/products-web
+    tag: 1.0.0
+    pullPolicy: IfNotPresent
+  postgres:
+    repository: postgres
+    tag: 17-alpine
+    pullPolicy: IfNotPresent
+database:
+  name: products
+  user: products_app
+  password: change-me-in-production
+  storage: 2Gi
+service:
+  apiPort: 80
+  webPort: 80
+ingress:
+  enabled: true
+  className: traefik
+  host: ""
+resources:
+  api:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  web:
+    requests: {cpu: 25m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+```
+
+
+## Template e valores
+
+Um template usa `.Values`:
+
+```yaml
+image: "{{ .Values.images.api.repository }}:{{ .Values.images.api.tag }}"
+replicas: {{ .Values.replicaCount.api }}
+```
+
+`helm template` transforma templates em YAML Kubernetes. O cluster nunca recebe as expressões Go; recebe o resultado renderizado.
+
+## Comandos fundamentais
+
+```bash
+cd kubernetes-wsl-k3d-labs/06-helm
+helm lint products
+helm template products products -n products-helm -f products/values-dev.yaml
+helm upgrade --install products products \
+  --namespace products-helm \
+  --create-namespace \
+  -f products/values-dev.yaml \
+  --wait --atomic --timeout 5m
+```
+
+- `upgrade --install`: instala se não existir, atualiza se existir.
+- `--wait`: aguarda recursos ficarem prontos.
+- `--atomic`: reverte automaticamente se a operação falhar.
+- `--timeout`: limita espera.
+
+## Histórico e rollback
+
+```bash
+helm list -A
+helm status products -n products-helm
+helm history products -n products-helm
+helm rollback products 1 -n products-helm --wait
+helm get values products -n products-helm
+helm get manifest products -n products-helm
+```
+
+## Atualização de imagem
+
+```bash
+helm upgrade products products -n products-helm \
+  --reuse-values \
+  --set images.api.tag=1.0.1 \
+  --wait --atomic
+```
+
+Para produção, prefira arquivo values versionado ou automação que registre exatamente os parâmetros. Uso indiscriminado de `--reuse-values` pode perpetuar configurações antigas.
+
+## Dependências
+
+Charts podem depender de outros Charts, mas não transforme um Chart em instalação monolítica de toda a empresa. Defina limites de responsabilidade e ciclo de vida.
+
+## Segurança de values
+
+`values.yaml` não é cofre. Senhas podem aparecer no histórico da release. Use referências a Secrets externos ou integração com secret manager.
+
+

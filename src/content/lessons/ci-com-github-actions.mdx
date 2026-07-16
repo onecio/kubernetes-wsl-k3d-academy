@@ -1,0 +1,70 @@
+---
+id: lesson-031
+slug: ci-com-github-actions
+title: CI com GitHub Actions
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-030"]
+relatedLessons: ["lesson-032"]
+---
+
+# 26. CI com GitHub Actions
+
+CI valida cada alteração antes do merge.
+
+Etapas recomendadas:
+
+1. checkout;
+2. instalação de linguagem;
+3. lint e testes unitários;
+4. análise de dependências;
+5. CodeQL/SAST;
+6. lint de Dockerfile e IaC;
+7. `helm lint` e renderização;
+8. validação de Kustomize;
+9. build de imagem;
+10. scanner de vulnerabilidade;
+11. SBOM e proveniência;
+12. testes de integração.
+
+Workflow básico do pacote:
+
+
+
+```yaml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Validate Python syntax
+        run: find . -name app.py -print0 | xargs -0 -n1 python -m py_compile
+      - name: Validate Helm chart
+        run: helm lint 06-helm/products
+      - name: Render Kustomize overlays
+        run: |
+          kubectl kustomize 05-kustomize/overlays/dev >/tmp/dev.yaml
+          kubectl kustomize 05-kustomize/overlays/prod >/tmp/prod.yaml
+```
+
+
+## Segurança do workflow
+
+- defina `permissions` mínimas;
+- fixe actions em versões e, em ambientes rigorosos, em SHA de commit revisado;
+- evite executar código não confiável com segredos;
+- tenha cuidado com `pull_request_target`;
+- use environments e aprovação para produção;
+- prefira OIDC a credenciais estáticas de nuvem;
+- proteja runners self-hosted e não os reutilize indiscriminadamente para código de forks.
+
+

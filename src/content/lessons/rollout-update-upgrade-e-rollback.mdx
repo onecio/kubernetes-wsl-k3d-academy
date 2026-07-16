@@ -1,0 +1,72 @@
+---
+id: lesson-035
+slug: rollout-update-upgrade-e-rollback
+title: Rollout, update, upgrade e rollback
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-034"]
+relatedLessons: ["lesson-036"]
+---
+
+# 30. Rollout, update, upgrade e rollback
+
+## RollingUpdate
+
+Deployment substitui Pods gradualmente.
+
+```yaml
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+```
+
+Para funcionar sem indisponibilidade:
+
+- mais de uma réplica;
+- readiness correta;
+- capacidade para o surge;
+- compatibilidade de banco entre versões;
+- encerramento gracioso.
+
+## Comandos
+
+```bash
+kubectl set image deployment/api api=ghcr.io/org/api:1.4.2 -n production
+kubectl rollout status deployment/api -n production --timeout=300s
+kubectl rollout history deployment/api -n production
+kubectl rollout undo deployment/api -n production
+```
+
+## Migração de banco
+
+Use estratégia expand/contract:
+
+1. adicione coluna/tabela compatível;
+2. implante código que aceita esquema antigo e novo;
+3. migre dados;
+4. remova dependência antiga;
+5. somente depois remova coluna antiga.
+
+Rollback de aplicação não corrige migração destrutiva. Tenha backup e script reversível.
+
+## Blue/green
+
+Mantenha `blue` e `green`; altere selector do Service ou rota do Ingress após testes. Custa mais recursos e exige controle de banco.
+
+## Canário
+
+Envie pequena porcentagem de tráfego à nova versão e aumente conforme métricas. Kubernetes nativo gerencia réplicas, mas controle percentual avançado normalmente usa ingress, service mesh ou Argo Rollouts.
+
+## Helm
+
+```bash
+helm upgrade --install app chart/ --wait --atomic --timeout 5m
+helm history app -n production
+helm rollback app REVISAO -n production --wait
+```
+
+`--atomic` reduz tempo de falha, mas não substitui observação e plano de reversão de dados.
+
+

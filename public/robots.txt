@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kubernetes-wsl-k3d-academy.github.io/sitemap-index.xml

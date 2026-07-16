@@ -1,0 +1,56 @@
+---
+id: lesson-026
+slug: trs-formas-de-organizar-artefatos
+title: Três formas de organizar artefatos
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-025"]
+relatedLessons: ["lesson-027"]
+---
+
+# 22. Três formas de organizar artefatos
+
+## Manifests puros
+
+São arquivos YAML aplicados diretamente. São transparentes e excelentes para começar. A duplicação aumenta quando existem vários ambientes.
+
+```bash
+kubectl diff -f manifests/
+kubectl apply -f manifests/
+```
+
+## Kustomize
+
+Mantém uma base YAML válida e aplica patches por ambiente, sem linguagem de templates. É integrado ao kubectl.
+
+```bash
+kubectl kustomize overlays/dev
+kubectl diff -k overlays/dev
+kubectl apply -k overlays/dev
+```
+
+## Helm
+
+Empacota templates parametrizados em um Chart e gerencia releases, histórico, upgrade e rollback.
+
+```bash
+helm lint chart/
+helm template minha-release chart/ -f values-dev.yaml
+helm upgrade --install minha-release chart/ --wait --atomic
+```
+
+## Comparação
+
+| Critério | Manifests | Kustomize | Helm |
+|---|---|---|---|
+| Curva inicial | baixa | média | média/alta |
+| Template | não | patches e composição | Go templates |
+| Histórico de release | não | não | sim |
+| Reuso entre ambientes | duplicação | overlays | values |
+| Distribuição como pacote | limitada | repositório Git | Chart/OCI |
+| Debug | direto | renderização simples | exige entender template |
+| Uso ideal | app pequena | ambientes semelhantes | produto parametrizável |
+
+É possível usar Helm para empacotar e Kustomize em outra etapa, mas essa combinação aumenta complexidade. Escolha uma fonte de verdade clara.
+
+

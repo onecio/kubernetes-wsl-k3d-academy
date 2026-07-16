@@ -1,0 +1,92 @@
+---
+id: lesson-033
+slug: build-ghcr-sbom-e-provenincia
+title: Build, GHCR, SBOM e proveniência
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-032"]
+relatedLessons: ["lesson-034"]
+---
+
+# 28. Build, GHCR, SBOM e proveniência
+
+O GitHub Container Registry usa endereços `ghcr.io/OWNER/IMAGE`.
+
+Workflow do pacote:
+
+
+
+```yaml
+name: Build and publish images
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {name: products-api, context: 03-products-postgres/backend}
+          - {name: products-web, context: 03-products-postgres/frontend}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: true
+          sbom: true
+```
+
+
+## Explicação
+
+- matriz constrói API e frontend;
+- `GITHUB_TOKEN` publica no GHCR com `packages: write`;
+- metadata-action gera tags;
+- buildx produz imagem;
+- `sbom: true` gera inventário de componentes;
+- `provenance: true` registra informações de construção.
+
+Depois do push, configure visibilidade e acesso do pacote. O cluster privado precisa de `imagePullSecret` ou identidade integrada.
+
+Exemplo de Secret de registry para laboratório:
+
+```bash
+kubectl create secret docker-registry ghcr \
+  --docker-server=ghcr.io \
+  --docker-username=SEU_USUARIO \
+  --docker-password='TOKEN' \
+  -n products
+```
+
+No Pod:
+
+```yaml
+imagePullSecrets:
+  - name: ghcr
+```
+
+Em produção, evite token pessoal de longa duração; use integração da plataforma ou rotação automatizada.
+
+

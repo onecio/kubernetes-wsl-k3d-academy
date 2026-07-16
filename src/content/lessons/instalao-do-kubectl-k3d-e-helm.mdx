@@ -1,0 +1,74 @@
+---
+id: lesson-007
+slug: instalao-do-kubectl-k3d-e-helm
+title: Instalação do kubectl, K3d e Helm
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-006"]
+relatedLessons: ["lesson-008"]
+---
+
+# 6. Instalação do kubectl, K3d e Helm
+
+## 6.1 kubectl
+
+O `kubectl` é o cliente da API Kubernetes. Instale a mesma versão minor do cluster:
+
+```bash
+KUBECTL_VERSION="v1.36.2"
+ARCH="amd64"
+
+curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
+curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256"
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+rm -f kubectl kubectl.sha256
+kubectl version --client
+```
+
+Em ARM64, substitua `amd64` por `arm64`.
+
+## 6.2 K3d
+
+```bash
+curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
+k3d version
+```
+
+O parâmetro `TAG` impede que uma reinstalação futura receba uma versão inesperada.
+
+## 6.3 Helm
+
+Para Helm 4.2.3 em Linux AMD64:
+
+```bash
+HELM_VERSION="v4.2.3"
+curl -LO "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
+tar -xzf "helm-${HELM_VERSION}-linux-amd64.tar.gz"
+sudo install -o root -g root -m 0755 linux-amd64/helm /usr/local/bin/helm
+rm -rf linux-amd64 "helm-${HELM_VERSION}-linux-amd64.tar.gz"
+helm version
+```
+
+Caso um plugin ou pipeline ainda exija Helm 3, use a versão 3.21.3 e valide o plano de migração. Os Charts deste manual evitam recursos exclusivos de uma das linhas.
+
+## 6.4 Autocompletar e alias opcional
+
+O manual continuará usando `kubectl`. Para autocompletar:
+
+```bash
+sudo apt install -y bash-completion
+echo 'source <(kubectl completion bash)' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Exemplo opcional de alias:
+
+```bash
+alias k='kubectl'
+complete -o default -F __start_kubectl k
+```
+
+Aliases economizam digitação, mas podem dificultar leitura de runbooks e scripts. Em documentação operacional, prefira o comando completo.
+
+

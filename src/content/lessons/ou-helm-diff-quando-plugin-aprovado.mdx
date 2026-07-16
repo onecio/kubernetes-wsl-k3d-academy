@@ -1,0 +1,37 @@
+---
+id: lesson-043
+slug: ou-helm-diff-quando-plugin-aprovado
+title: ou helm diff, quando plugin aprovado
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-042"]
+relatedLessons: ["lesson-044"]
+---
+
+# ou helm diff, quando plugin aprovado
+helm upgrade --install app chart/ --wait --atomic --timeout 5m
+kubectl rollout status deployment/app -n production
+```
+
+Observe:
+
+- taxa de erro;
+- latência;
+- reinícios;
+- readiness;
+- CPU/memória;
+- métricas de negócio.
+
+## Critérios de rollback
+
+Defina antes: erro acima de X%, latência acima de Y, falha de health check, incompatibilidade funcional ou alerta crítico.
+
+## Depois
+
+- validar casos funcionais;
+- registrar versão e digest;
+- confirmar ausência de alertas;
+- fechar mudança;
+- documentar incidentes e desvios.
+
+

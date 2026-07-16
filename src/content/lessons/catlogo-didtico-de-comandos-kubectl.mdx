@@ -1,0 +1,104 @@
+---
+id: lesson-019
+slug: catlogo-didtico-de-comandos-kubectl
+title: Catálogo didático de comandos kubectl
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-018"]
+relatedLessons: ["lesson-020"]
+---
+
+# 17. Catálogo didático de comandos kubectl
+
+## Descoberta
+
+```bash
+kubectl api-resources
+kubectl explain deployment
+kubectl explain deployment.spec.strategy
+kubectl get namespaces
+kubectl get all -n minha-app
+```
+
+`api-resources` lista tipos reconhecidos. `explain` consulta o esquema da API e reduz dependência de memória.
+
+## Inspeção
+
+```bash
+kubectl get pods -n minha-app -o wide
+kubectl get deployment api -n minha-app -o yaml
+kubectl describe pod NOME -n minha-app
+kubectl get events -n minha-app --sort-by=.metadata.creationTimestamp
+```
+
+`get` fornece visão estruturada; `describe` combina estado e eventos; eventos ajudam a diagnosticar agendamento, pull de imagem e volumes.
+
+## Logs
+
+```bash
+kubectl logs NOME_DO_POD -n minha-app
+kubectl logs NOME_DO_POD -n minha-app --previous
+kubectl logs -f deployment/api -n minha-app --all-containers
+kubectl logs NOME_DO_POD -c sidecar -n minha-app --tail=200
+```
+
+`--previous` é essencial quando um contêiner reiniciou.
+
+## Execução e cópia
+
+```bash
+kubectl exec -it NOME_DO_POD -n minha-app -- sh
+kubectl cp ./arquivo.txt minha-app/NOME_DO_POD:/tmp/arquivo.txt
+```
+
+Não transforme `exec` em forma normal de administrar aplicações. Prefira imagens imutáveis e automação.
+
+## Port-forward
+
+```bash
+kubectl port-forward service/api 9000:80 -n minha-app
+```
+
+Acesse `http://localhost:9000`. É útil para diagnóstico, não é exposição permanente.
+
+## Aplicação e comparação
+
+```bash
+kubectl diff -f manifests/
+kubectl apply -f manifests/
+kubectl apply -k overlays/dev
+kubectl delete -f manifests/
+```
+
+## Rollout
+
+```bash
+kubectl set image deployment/api api=ghcr.io/org/api:1.2.0 -n minha-app
+kubectl rollout status deployment/api -n minha-app --timeout=300s
+kubectl rollout history deployment/api -n minha-app
+kubectl rollout undo deployment/api -n minha-app
+kubectl rollout restart deployment/api -n minha-app
+```
+
+## Escala
+
+```bash
+kubectl scale deployment/api --replicas=4 -n minha-app
+kubectl autoscale deployment/api --cpu-percent=70 --min=2 --max=6 -n minha-app
+```
+
+## Formatação e JSONPath
+
+```bash
+kubectl get pods -n minha-app -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.phase}{"\n"}{end}'
+kubectl get pods -n minha-app -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,STATUS:.status.phase
+```
+
+## Diagnóstico de autorização
+
+```bash
+kubectl auth can-i get pods -n minha-app
+kubectl auth can-i create deployments -n minha-app --as=system:serviceaccount:minha-app:ci
+```
+
+

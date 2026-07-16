@@ -1,0 +1,108 @@
+---
+id: lesson-008
+slug: criando-o-cluster-com-arquivo-declarativo
+title: Criando o cluster com arquivo declarativo
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-007"]
+relatedLessons: ["lesson-009"]
+---
+
+# 7. Criando o cluster com arquivo declarativo
+
+Um comando longo funciona, mas um arquivo versionado é melhor para reinstalações. Ele registra nome, quantidade de nós, versão do K3s, portas e recursos.
+
+Crie uma pasta:
+
+```bash
+mkdir -p ~/dev/kubernetes-lab/00-cluster
+cd ~/dev/kubernetes-lab/00-cluster
+```
+
+Arquivo `k3d-cluster.yaml`:
+
+
+
+```yaml
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: lab-k8s
+servers: 1
+agents: 2
+image: rancher/k3s:v1.36.2-k3s1
+kubeAPI:
+  host: 127.0.0.1
+  hostPort: "6445"
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+  - port: 8443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: 180s
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
+  runtime:
+    serversMemory: 2g
+    agentsMemory: 1g
+```
+
+
+## 7.1 Explicação campo a campo
+
+- `apiVersion` e `kind`: identificam o esquema de configuração do K3d, não um objeto da API Kubernetes.
+- `metadata.name`: forma o nome do cluster e dos contêineres Docker.
+- `servers: 1`: cria um nó servidor/control plane.
+- `agents: 2`: cria dois workers simulados.
+- `image`: fixa a versão do K3s.
+- `kubeAPI.host`: publica a API somente no loopback do computador.
+- `hostPort: 6445`: evita conflito com outras APIs na porta 6443.
+- `8080:80`: expõe o HTTP do load balancer K3d.
+- `8443:443`: expõe HTTPS.
+- `wait`: aguarda o cluster ficar disponível.
+- `updateDefaultKubeconfig`: inclui o contexto no arquivo `~/.kube/config`.
+- `switchCurrentContext`: muda o contexto atual para o novo cluster.
+- `serversMemory` e `agentsMemory`: limitam a memória dos contêineres que simulam nós.
+
+## 7.2 Criar
+
+```bash
+k3d cluster create --config k3d-cluster.yaml
+kubectl wait --for=condition=Ready node --all --timeout=180s
+```
+
+## 7.3 Validar
+
+```bash
+kubectl config current-context
+kubectl cluster-info
+kubectl get nodes -o wide
+kubectl get pods -A
+kubectl get storageclass
+kubectl get ingressclass
+```
+
+O contexto esperado é `k3d-lab-k8s`. Antes de qualquer exclusão, sempre confirme o contexto:
+
+```bash
+kubectl config current-context
+```
+
+## 7.4 Ciclo de vida
+
+```bash
+k3d cluster stop lab-k8s
+k3d cluster start lab-k8s
+k3d cluster list
+k3d cluster delete lab-k8s
+```
+
+Parar preserva o cluster. Excluir remove os contêineres e os volumes associados ao cluster; mantenha manifests e códigos no Git para reconstrução.
+
+

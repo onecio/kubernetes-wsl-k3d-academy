@@ -1,0 +1,35 @@
+name: Deploy with Helm
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Tag da imagem
+        required: true
+permissions:
+  contents: read
+jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: azure/setup-kubectl@v4
+      - uses: azure/setup-helm@v4
+      - name: Configure kubeconfig for laboratory example
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "$KUBE_CONFIG_DATA" | base64 --decode > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: Review changes
+        run: helm template products 06-helm/products -n products > /tmp/rendered.yaml
+      - name: Deploy atomically
+        run: |
+          helm upgrade --install products 06-helm/products \
+            --namespace products --create-namespace \
+            --set images.api.repository=ghcr.io/${{ github.repository_owner }}/products-api \
+            --set images.web.repository=ghcr.io/${{ github.repository_owner }}/products-web \
+            --set images.api.tag=${{ inputs.image_tag }} \
+            --set images.web.tag=${{ inputs.image_tag }} \
+            --wait --atomic --timeout 5m

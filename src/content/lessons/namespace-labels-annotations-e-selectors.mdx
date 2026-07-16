@@ -1,0 +1,59 @@
+---
+id: lesson-012
+slug: namespace-labels-annotations-e-selectors
+title: Namespace, labels, annotations e selectors
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-011"]
+relatedLessons: ["lesson-013"]
+---
+
+# 10. Namespace, labels, annotations e selectors
+
+## Namespace
+
+Namespace separa logicamente recursos. Exemplos: `dev`, `homologacao`, `producao`, `monitoring` e `security`.
+
+```bash
+kubectl create namespace dev
+kubectl get namespaces
+kubectl get pods -n dev
+kubectl get pods -A
+```
+
+Não confunda namespace com isolamento absoluto. Segurança depende de RBAC, NetworkPolicy, Pod Security, quotas e configuração adequada.
+
+Definir namespace padrão no contexto:
+
+```bash
+kubectl config set-context --current --namespace=dev
+```
+
+## Labels
+
+Labels são pares chave/valor usados para seleção e organização:
+
+```yaml
+labels:
+  app.kubernetes.io/name: catalog
+  app.kubernetes.io/component: api
+  app.kubernetes.io/instance: production
+  app.kubernetes.io/version: "1.4.2"
+```
+
+Consultar:
+
+```bash
+kubectl get pods -l app.kubernetes.io/component=api
+kubectl get pods --show-labels
+```
+
+## Selectors
+
+Um Service e um Deployment encontram Pods por labels. Se os labels do template não combinarem com os selectors, o tráfego ou o controlador não encontrará os Pods.
+
+## Annotations
+
+Annotations armazenam metadados não usados como identidade, como descrição, checksum de configuração ou instruções para controladores. Não use annotations como depósito de segredos.
+
+

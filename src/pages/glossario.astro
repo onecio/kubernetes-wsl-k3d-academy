@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import glossary from '../data/glossary.json';
+
+const sorted = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
+---
+
+<Layout title="Glossário" description="Glossário de termos técnicos de Kubernetes, SRE, DevOps e DevSecOps.">
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <h1 class="text-display mb-4">Glossário</h1>
+    <p class="mb-8 text-lg text-slate-600 dark:text-slate-400">Termos técnicos mantidos em inglês com tradução, definição simples e explicação técnica.</p>
+
+    <div class="space-y-4">
+      {sorted.map((g) => (
+        <article id={g.term.toLowerCase().replace(/\s+/g, '-')} class="card p-5">
+          <h2 class="text-title">{g.term} <span class="text-base font-normal text-slate-500">— {g.translation}</span></h2>
+          <p class="mt-2 text-slate-700 dark:text-slate-300"><strong>Simples:</strong> {g.definition}</p>
+          <p class="mt-1 text-slate-700 dark:text-slate-300"><strong>Técnico:</strong> {g.technical}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

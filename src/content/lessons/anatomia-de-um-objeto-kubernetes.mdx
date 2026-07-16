@@ -1,0 +1,72 @@
+---
+id: lesson-010
+slug: anatomia-de-um-objeto-kubernetes
+title: Anatomia de um objeto Kubernetes
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-009"]
+relatedLessons: ["lesson-011"]
+---
+
+# 9. Anatomia de um objeto Kubernetes
+
+Exemplo mínimo:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exemplo
+  namespace: laboratorio
+  labels:
+    app: exemplo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: exemplo
+  template:
+    metadata:
+      labels:
+        app: exemplo
+    spec:
+      containers:
+        - name: web
+          image: nginx:stable-alpine
+```
+
+- `apiVersion`: grupo e versão da API.
+- `kind`: tipo do recurso.
+- `metadata`: identidade, namespace, labels e annotations.
+- `spec`: estado desejado.
+- `status`: estado observado, normalmente preenchido pelo cluster.
+
+## Imperativo e declarativo
+
+Imperativo é útil para exploração:
+
+```bash
+kubectl create namespace laboratorio
+kubectl create deployment exemplo --image=nginx:stable-alpine -n laboratorio
+```
+
+Declarativo é a forma recomendada para trabalho reproduzível:
+
+```bash
+kubectl diff -f manifests/
+kubectl apply -f manifests/
+```
+
+`kubectl apply` cria ou ajusta recursos para refletir os arquivos. `kubectl diff` mostra previamente as mudanças. Guarde os arquivos no Git; não dependa de comandos esquecidos no histórico do terminal.
+
+## Dry run para gerar modelos
+
+```bash
+kubectl create deployment exemplo --image=nginx:stable-alpine \
+  --dry-run=client -o yaml > deployment.yaml
+
+kubectl create service clusterip exemplo --tcp=80:8080 \
+  --dry-run=client -o yaml > service.yaml
+```
+
+

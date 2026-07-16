@@ -1,0 +1,48 @@
+---
+id: lesson-009
+slug: como-o-kubectl-encontra-o-cluster
+title: Como o kubectl encontra o cluster
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-008"]
+relatedLessons: ["lesson-010"]
+---
+
+# 8. Como o kubectl encontra o cluster
+
+O `kubectl` usa um arquivo **kubeconfig**, normalmente `~/.kube/config`. Ele contém:
+
+- **clusters:** endereços e certificados de APIs.
+- **users:** credenciais ou mecanismos de autenticação.
+- **contexts:** combinação de cluster, usuário e namespace padrão.
+- **current-context:** contexto selecionado.
+
+Comandos úteis:
+
+```bash
+kubectl config get-contexts
+kubectl config current-context
+kubectl config use-context k3d-lab-k8s
+kubectl config view --minify
+```
+
+Em produção, o kubeconfig é sensível. Ele pode permitir administração do cluster. Proteja-o:
+
+```bash
+chmod 600 ~/.kube/config
+```
+
+Para usar um arquivo específico:
+
+```bash
+kubectl --kubeconfig ./homologacao.config get nodes
+```
+
+Ou temporariamente:
+
+```bash
+export KUBECONFIG="$HOME/.kube/config:$HOME/.kube/outro-cluster.config"
+kubectl config view --merge --flatten > /tmp/config-merged
+```
+
+

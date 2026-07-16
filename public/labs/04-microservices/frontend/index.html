@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Microloja</title>
+<style>body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}input,button{padding:.6rem;margin:.2rem}pre{background:#f4f4f4;padding:1rem;min-height:8rem;overflow:auto}</style></head><body>
+<h1>Microloja</h1><p>Frontend → API Gateway → serviços de catálogo e pedidos → bancos separados.</p><div class="grid"><section><h2>Catálogo</h2><input id="pname" placeholder="Produto"><input id="pprice" type="number" step=".01" placeholder="Preço"><button onclick="addProduct()">Adicionar</button><pre id="products"></pre></section>
+<section><h2>Pedidos</h2><input id="pid" type="number" placeholder="ID produto"><input id="qty" type="number" value="1"><button onclick="addOrder()">Pedir</button><pre id="orders"></pre></section></div>
+<script>
+async function refresh(){products.textContent=JSON.stringify(await(await fetch('/api/catalog/products')).json(),null,2);orders.textContent=JSON.stringify(await(await fetch('/api/orders/orders')).json(),null,2)}
+async function addProduct(){await fetch('/api/catalog/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:pname.value,price:Number(pprice.value)})});refresh()}
+async function addOrder(){await fetch('/api/orders/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:Number(pid.value),quantity:Number(qty.value)})});refresh()}refresh();
+</script></body></html>

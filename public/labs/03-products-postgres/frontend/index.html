@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Produtos</title><style>body{font-family:system-ui;max-width:800px;margin:3rem auto;padding:1rem}form{display:grid;grid-template-columns:2fr 1fr auto;gap:.5rem}input,button{padding:.7rem}table{width:100%;border-collapse:collapse;margin-top:1.5rem}td,th{border-bottom:1px solid #ddd;text-align:left;padding:.7rem}</style></head>
+<body><h1>Catálogo com PostgreSQL</h1><p>Frontend, API e banco são componentes independentes.</p>
+<form id="form"><input id="name" required maxlength="120" placeholder="Produto"><input id="price" required min="0.01" step="0.01" type="number" placeholder="Preço"><button>Adicionar</button></form>
+<table><thead><tr><th>ID</th><th>Produto</th><th>Preço</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+async function load(){const r=await fetch('/api/products');const data=await r.json();rows.innerHTML=data.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>R$ ${p.price.toFixed(2)}</td></tr>`).join('')}
+form.addEventListener('submit',async e=>{e.preventDefault();await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value,price:Number(price.value)})});form.reset();load()});load();
+</script></body></html>

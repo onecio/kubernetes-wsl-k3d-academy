@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProgressDashboard from '../components/ProgressDashboard';
+import lessons from '../data/lessons.json';
+import labs from '../data/labs.json';
+---
+
+<Layout title="Meu progresso" description="Acompanhe seu progresso na plataforma, exporte e importe seus dados de aprendizagem.">
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <h1 class="text-display mb-4">Meu progresso</h1>
+    <p class="mb-8 text-lg text-slate-600 dark:text-slate-400">Seu progresso é armazenado localmente no navegador. Você pode exportá-lo e importá-lo em outro dispositivo.</p>
+    <ProgressDashboard client:load totalLessons={lessons.length} totalLabs={labs.length} />
+  </div>
+</Layout>

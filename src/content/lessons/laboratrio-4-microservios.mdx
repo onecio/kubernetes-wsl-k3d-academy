@@ -1,0 +1,122 @@
+---
+id: lesson-024
+slug: laboratrio-4-microservios
+title: Laboratório 4 — Microserviços
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-023"]
+relatedLessons: ["lesson-025"]
+---
+
+# 21. Laboratório 4 — Microserviços
+
+## Objetivo
+
+Demonstrar componentes independentes e comunicação por Services:
+
+- frontend;
+- API Gateway;
+- serviço de catálogo;
+- serviço de pedidos;
+- duas bases lógicas PostgreSQL;
+- pedido consultando catálogo por DNS interno.
+
+```text
+Browser
+  │
+Ingress
+  ├── / → frontend
+  └── /api → gateway
+                 ├── catalog:8000 → catalog_db
+                 └── orders:8000  → orders_db
+                           └── consulta catalog:8000
+```
+
+## O que torna isto microserviços
+
+Cada serviço possui responsabilidade, imagem, Deployment e Service próprios. Eles podem ser versionados e escalados independentemente. O exemplo ainda compartilha uma instância PostgreSQL por economia; em produção, cada domínio deve ter governança clara de dados e evitar acoplamento por tabelas compartilhadas.
+
+## API Gateway
+
+
+
+```python
+from __future__ import annotations
+import os
+import httpx
+from fastapi import FastAPI, Request, Response
+
+CATALOG=os.getenv('CATALOG_URL','http://catalog:8000')
+ORDERS=os.getenv('ORDERS_URL','http://orders:8000')
+app=FastAPI(title='API Gateway',version='1.0.0')
+
+@app.get('/health')
+def health(): return {'status':'ok'}
+
+async def proxy(request:Request,target:str,path:str):
+    body=await request.body()
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        r=await client.request(request.method,f'{target}/{path}',content=body,headers={'content-type':request.headers.get('content-type','application/json')})
+    return Response(content=r.content,status_code=r.status_code,media_type=r.headers.get('content-type','application/json'))
+
+@app.api_route('/api/catalog/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])
+async def catalog_proxy(request:Request,path:str): return await proxy(request,CATALOG,path)
+@app.api_route('/api/orders/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])
+async def orders_proxy(request:Request,path:str): return await proxy(request,ORDERS,path)
+```
+
+
+## Comunicação entre serviços
+
+O serviço de pedidos recebe:
+
+```yaml
+- name: CATALOG_URL
+  value: http://catalog:8000
+```
+
+`catalog` é o nome do Service. O CoreDNS resolve o endereço. Nenhum IP de Pod aparece no código.
+
+## Executar
+
+```bash
+cd kubernetes-wsl-k3d-labs/04-microservices
+./build-import-deploy.sh
+./test.sh
+```
+
+## Observar dependências
+
+```bash
+kubectl get all,pvc,ingress,pdb -n microshop
+kubectl logs deployment/gateway -n microshop -f
+kubectl logs deployment/orders -n microshop -f
+kubectl exec deployment/orders -n microshop -- \
+  python -c 'import urllib.request; print(urllib.request.urlopen("http://catalog:8000/health").read())'
+```
+
+## Simular falha do catálogo
+
+```bash
+kubectl scale deployment/catalog --replicas=0 -n microshop
+curl -i -X POST http://localhost:8080/api/orders/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"product_id":1,"quantity":1}'
+kubectl scale deployment/catalog --replicas=2 -n microshop
+kubectl rollout status deployment/catalog -n microshop
+```
+
+O serviço de pedidos deve responder falha controlada quando o catálogo estiver indisponível. Em sistemas reais, implemente timeout, retry com backoff, circuit breaker, idempotência e observabilidade distribuída.
+
+## Evoluções profissionais
+
+- broker de mensagens para eventos assíncronos;
+- tracing distribuído com OpenTelemetry;
+- mTLS e políticas com service mesh quando justificável;
+- bancos independentes;
+- contract tests;
+- versionamento de API;
+- filas de erro e reprocessamento;
+- SLO por serviço.
+
+

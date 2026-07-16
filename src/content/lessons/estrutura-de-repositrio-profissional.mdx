@@ -1,0 +1,61 @@
+---
+id: lesson-030
+slug: estrutura-de-repositrio-profissional
+title: Estrutura de repositório profissional
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-029"]
+relatedLessons: ["lesson-031"]
+---
+
+# 25. Estrutura de repositório profissional
+
+Exemplo monorepo:
+
+```text
+repo/
+├── apps/
+│   ├── frontend/
+│   ├── api/
+│   └── workers/
+├── deploy/
+│   ├── helm/
+│   └── kustomize/
+├── docs/
+├── scripts/
+├── tests/
+├── .github/workflows/
+├── CODEOWNERS
+├── SECURITY.md
+├── Makefile
+└── README.md
+```
+
+Boas práticas:
+
+- branch principal protegida;
+- pull request obrigatório;
+- revisão por CODEOWNERS;
+- CI obrigatória;
+- commits ou tags associados à imagem;
+- manifests e código versionados juntos ou com vínculo explícito;
+- changelog e release notes;
+- ambientes separados;
+- nenhum segredo no repositório.
+
+## Tags de imagem
+
+Não implante apenas `latest`. Use tag semântica e digest:
+
+```text
+ghcr.io/org/api:1.4.2
+ghcr.io/org/api:sha-a1b2c3d
+```
+
+Para máxima imutabilidade:
+
+```yaml
+image: ghcr.io/org/api@sha256:...
+```
+
+

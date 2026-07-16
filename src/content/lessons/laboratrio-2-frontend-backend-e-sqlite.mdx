@@ -1,0 +1,159 @@
+---
+id: lesson-022
+slug: laboratrio-2-frontend-backend-e-sqlite
+title: Laboratório 2 — Frontend, backend e SQLite
+level: intermediate
+estimatedMinutes: 5
+prerequisites: ["lesson-021"]
+relatedLessons: ["lesson-023"]
+---
+
+# 19. Laboratório 2 — Frontend, backend e SQLite
+
+## Objetivo
+
+Evoluir para duas imagens próprias:
+
+- frontend Nginx;
+- API FastAPI;
+- banco SQLite em PVC;
+- Ingress roteando `/api` para a API e `/` para o frontend.
+
+```text
+Browser ─┬─ /       → frontend Service → frontend Pods
+         └─ /api    → backend Service  → backend Pod → PVC → notes.db
+```
+
+## Por que uma única réplica de backend
+
+SQLite usa arquivo local. O exemplo define `replicas: 1` e estratégia `Recreate`. O PVC usa `ReadWriteOnce`. Escalar cegamente o backend poderia provocar concorrência ou montagem incompatível.
+
+## Código da API
+
+
+
+```python
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+DB_PATH = Path(os.getenv("DB_PATH", "/data/notes.db"))
+app = FastAPI(title="Notes API", version="1.0.0")
+
+
+class NoteCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+
+
+def connect() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def initialize() -> None:
+    with closing(connect()) as connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL)"
+        )
+        connection.commit()
+
+
+@app.on_event("startup")
+def startup() -> None:
+    initialize()
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/notes")
+def list_notes() -> list[dict[str, object]]:
+    with closing(connect()) as connection:
+        rows = connection.execute("SELECT id, text FROM notes ORDER BY id DESC").fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/notes", status_code=201)
+def create_note(note: NoteCreate) -> dict[str, object]:
+    with closing(connect()) as connection:
+        cursor = connection.execute("INSERT INTO notes(text) VALUES (?)", (note.text,))
+        connection.commit()
+        note_id = cursor.lastrowid
+    if note_id is None:
+        raise HTTPException(status_code=500, detail="Falha ao criar a nota")
+    return {"id": note_id, "text": note.text}
+```
+
+
+## Dockerfile da API
+
+
+
+```dockerfile
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=app:app app.py .
+USER 10001:10001
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+
+## Pontos importantes do manifesto
+
+- PVC `notes-data` solicita 1 GiB.
+- `fsGroup: 10001` ajuda o usuário não root a escrever no volume.
+- `DB_PATH=/data/notes.db` separa aplicação e dados.
+- probes consultam `/health`.
+- Service usa `targetPort: http`, referenciando porta nomeada.
+
+O manifesto completo está em `02-notes-sqlite/manifests/all.yaml`.
+
+## Construir, importar e publicar
+
+```bash
+cd kubernetes-wsl-k3d-labs/02-notes-sqlite
+./build-import-deploy.sh
+./test.sh
+```
+
+`docker build` cria as imagens no daemon local. Como os nós K3d são contêineres separados, `k3d image import` coloca essas imagens no cluster.
+
+## Verificar persistência
+
+```bash
+kubectl get pvc,pv -n notes
+kubectl get pods -n notes -o wide
+curl -X POST http://localhost:8080/api/notes \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Persistência funcionando"}'
+
+kubectl delete pod -n notes -l app.kubernetes.io/name=notes-api
+kubectl rollout status deployment/notes-api -n notes
+curl http://localhost:8080/api/notes
+```
+
+A nota deve permanecer porque o arquivo está no volume, não na camada efêmera do contêiner.
+
+## Limitação importante
+
+O `local-path` do K3s é adequado ao laboratório, mas o dado permanece vinculado ao ambiente local. Em um cluster multinó real, use CSI e política de armazenamento compatíveis com os objetivos de disponibilidade.
+
+

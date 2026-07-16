@@ -1,0 +1,178 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Quiz from '../components/Quiz';
+import FlashcardDeck from '../components/FlashcardDeck';
+import TerminalSimulator from '../components/TerminalSimulator';
+import TroubleshootingScenario from '../components/TroubleshootingScenario';
+import RolloutSimulator from '../components/RolloutSimulator';
+import ResourceChooser from '../components/ResourceChooser';
+import YamlExplorer from '../components/YamlExplorer';
+
+const quizQuestions = [
+  {
+    id: 'q1',
+    question: 'Qual é a menor unidade agendada no Kubernetes?',
+    type: 'single' as const,
+    options: [
+      { id: 'a', text: 'Container' },
+      { id: 'b', text: 'Pod' },
+      { id: 'c', text: 'Deployment' },
+      { id: 'd', text: 'Node' },
+    ],
+    correct: ['b'],
+    explanation: 'Pod é a menor unidade agendada no Kubernetes. Um Pod pode conter um ou mais contêineres.',
+  },
+  {
+    id: 'q2',
+    question: 'Um Service do tipo ClusterIP é acessível apenas dentro do cluster.',
+    type: 'single' as const,
+    options: [
+      { id: 'a', text: 'Verdadeiro' },
+      { id: 'b', text: 'Falso' },
+    ],
+    correct: ['a'],
+    explanation: 'ClusterIP cria um IP virtual interno acessível apenas dentro do cluster.',
+  },
+  {
+    id: 'q3',
+    question: 'Quais componentes fazem parte do control plane?',
+    type: 'multiple' as const,
+    options: [
+      { id: 'a', text: 'kube-apiserver' },
+      { id: 'b', text: 'kubelet' },
+      { id: 'c', text: 'etcd' },
+      { id: 'd', text: 'kube-scheduler' },
+    ],
+    correct: ['a', 'c', 'd'],
+    explanation: 'O control plane inclui kube-apiserver, etcd, kube-scheduler e kube-controller-manager. O kubelet executa nos workers.',
+  },
+];
+
+const flashcards = [
+  { front: 'O que é um Pod?', back: 'Menor unidade agendada no Kubernetes; agrupa contêineres que compartilham rede e volumes.' },
+  { front: 'O que faz um Deployment?', back: 'Gerencia réplicas, atualizações graduais e rollback de Pods stateless.' },
+  { front: 'Para que serve um Service?', back: 'Fornece um endpoint de rede estável e balanceamento para Pods.' },
+  { front: 'O que é um ConfigMap?', back: 'Armazena configurações não sensíveis entregues à aplicação.' },
+  { front: 'O que é Helm?', back: 'Gerenciador de pacotes do Kubernetes que usa Charts e releases.' },
+];
+
+const terminalScenarios = [
+  {
+    prompt: 'Liste todos os nós do cluster.',
+    expected: 'kubectl get nodes',
+    output: 'NAME                 STATUS   ROLES                  AGE\nserver-0             Ready    control-plane,master   5m\nagent-0              Ready    <none>                 4m\nagent-1              Ready    <none>                 4m',
+    hints: ['Use get nodes', 'O recurso é nodes'],
+    explanation: 'kubectl get nodes lista todos os nós e seus status.',
+  },
+  {
+    prompt: 'Liste todos os Pods de todos os namespaces.',
+    expected: 'kubectl get pods -A',
+    output: 'NAMESPACE     NAME                       READY   STATUS\nkube-system   coredns-...                1/1     Running\nkube-system   traefik-...                1/1     Running',
+    hints: ['Use -A para todos os namespaces'],
+    explanation: 'kubectl get pods -A lista Pods de todos os namespaces.',
+  },
+];
+
+const crashLoopScenario = {
+  title: 'Pod em CrashLoopBackOff',
+  symptom: 'O Pod reinicia continuamente e aparece como CrashLoopBackOff.',
+  steps: [
+    {
+      command: 'kubectl get pods -n minha-app',
+      result: 'NAME                   READY   STATUS             RESTARTS   AGE\napi-7d9f4b8c5-x2v9q    0/1     CrashLoopBackOff   5          10m',
+      interpretation: 'O container está falhando e sendo reiniciado. O próximo passo é inspecionar os logs.',
+    },
+    {
+      command: 'kubectl logs -n minha-app api-7d9f4b8c5-x2v9q',
+      result: 'ModuleNotFoundError: No module named \'fastapi\'',
+      interpretation: 'A imagem está sem uma dependência. É necessário corrigir o Dockerfile ou a imagem.',
+    },
+  ],
+  fix: 'Reconstrua a imagem com todas as dependências (requirements.txt) e atualize o Deployment com a nova tag.',
+};
+
+const sampleYaml = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:stable
+        ports:
+        - containerPort: 80`;
+
+const yamlFields = [
+  { path: 'apiVersion', label: 'apiVersion', description: 'Versão da API Kubernetes usada pelo recurso.', required: true },
+  { path: 'kind', label: 'kind', description: 'Tipo do recurso (Deployment, Service, ConfigMap etc.).', required: true },
+  { path: 'metadata', label: 'metadata', description: 'Metadados como nome, namespace, labels e annotations.', required: true },
+  { path: 'spec', label: 'spec', description: 'Especificação do estado desejado do recurso.', required: true },
+  { path: 'replicas', label: 'replicas', description: 'Quantidade desejada de Pods. O ReplicaSet mantém esse número.', required: false },
+  { path: 'selector', label: 'selector', description: 'Critérios usados para encontrar os Pods gerenciados.', required: true },
+  { path: 'template', label: 'template', description: 'Modelo usado para criar novos Pods.', required: true },
+];
+---
+
+<Layout title="Desafios" description="Teste seus conhecimentos com quizzes, flashcards, terminal simulado, troubleshooting e simulador de rollout.">
+  <div class="mx-auto max-w-5xl px-4 py-12">
+    <h1 class="text-display mb-4">Desafios e prática</h1>
+    <p class="mb-10 text-lg text-slate-600 dark:text-slate-400">Aplique o que aprendeu com quizzes, flashcards, terminal simulado, cenários de troubleshooting e mais.</p>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Quiz</h2>
+      <Quiz client:load questions={quizQuestions} />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Flashcards</h2>
+      <FlashcardDeck client:load cards={flashcards} />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Terminal simulado</h2>
+      <TerminalSimulator client:load scenarios={terminalScenarios} />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Explorador de YAML</h2>
+      <YamlExplorer client:load yaml={sampleYaml} fields={yamlFields} />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Assistente de escolha de recursos</h2>
+      <ResourceChooser
+        client:load
+        title="Deployment ou StatefulSet?"
+        questions={[
+          { id: 'state', question: 'A aplicação precisa de identidade/estado persistente?', options: [{ id: 'yes', label: 'Sim' }, { id: 'no', label: 'Não' }] },
+          { id: 'scale', question: 'As réplicas podem ser substituídas livremente?', options: [{ id: 'yes', label: 'Sim' }, { id: 'no', label: 'Não' }] },
+        ]}
+        outcomes={{
+          'yes|no': { recommendation: 'StatefulSet', explanation: 'Use StatefulSet quando a ordem de criação, identidade estável e volumes individuais são necessários (ex: bancos de dados).' },
+          'no|yes': { recommendation: 'Deployment', explanation: 'Use Deployment para aplicações stateless que podem ser replicadas e substituídas livremente.' },
+          'yes|yes': { recommendation: 'Avalie um StatefulSet ou serviço gerenciado', explanation: 'Se há estado mas a substituição é aceitável, um StatefulSet com volume compartilhado pode ser suficiente. Bancos críticos geralmente usam operadores ou serviços gerenciados.' },
+          'no|no': { recommendation: 'Deployment', explanation: 'Mesmo sem estado, se a substituição não é livre por outros motivos, avalie restrições de afinidade ou ordem de inicialização.' },
+        }}
+      />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Troubleshooting</h2>
+      <TroubleshootingScenario client:load scenario={crashLoopScenario} />
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-headline mb-4">Simulador de rollout</h2>
+      <RolloutSimulator client:load />
+    </section>
+  </div>
+</Layout>

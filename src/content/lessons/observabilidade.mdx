@@ -1,0 +1,58 @@
+---
+id: lesson-038
+slug: observabilidade
+title: Observabilidade
+level: advanced
+estimatedMinutes: 5
+prerequisites: ["lesson-037"]
+relatedLessons: ["lesson-039"]
+---
+
+# 32. Observabilidade
+
+SRE precisa responder quatro perguntas:
+
+1. O serviço está disponível?
+2. Está rápido?
+3. Está correto?
+4. Está consumindo recursos de forma sustentável?
+
+## Métricas
+
+- CPU e memória de nós/Pods;
+- taxa de requisições;
+- erros;
+- latência por percentil;
+- saturação de filas e conexões;
+- métricas de negócio.
+
+Stack comum: Prometheus e Grafana.
+
+## Logs
+
+Aplicações devem escrever em stdout/stderr, em formato estruturado, sem segredos. Coletores como Fluent Bit ou Promtail enviam para Loki, Elasticsearch ou serviço de nuvem.
+
+## Traces
+
+OpenTelemetry permite acompanhar uma requisição entre gateway e microserviços. Propague correlation ID e contexto de trace.
+
+## Eventos e estado Kubernetes
+
+```bash
+kubectl get events -A --sort-by=.metadata.creationTimestamp
+kubectl top nodes
+kubectl top pods -A
+kubectl get --raw='/readyz?verbose'
+```
+
+## SLI, SLO e error budget
+
+Exemplo:
+
+- SLI: proporção de requisições HTTP válidas abaixo de 500 ms.
+- SLO: 99,9% em 30 dias.
+- Error budget: 0,1% permitido para falhas/latência.
+
+Use o orçamento para equilibrar velocidade de mudança e confiabilidade.
+
+

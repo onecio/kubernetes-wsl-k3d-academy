@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /03-products-postgres/backend
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /03-products-postgres/backend
+    schedule: {interval: weekly}

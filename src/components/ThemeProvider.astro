@@ -1,0 +1,15 @@
+<script is:inline>
+  window.__theme = {
+    get() {
+      return localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    },
+    set(value) {
+      localStorage.setItem('theme', value);
+      document.documentElement.classList.toggle('dark', value === 'dark');
+      window.dispatchEvent(new CustomEvent('themechange', { detail: value }));
+    },
+    toggle() {
+      this.set(this.get() === 'dark' ? 'light' : 'dark');
+    },
+  };
+</script>

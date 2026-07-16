@@ -1,0 +1,220 @@
+---
+id: lesson-021
+slug: laboratrio-1-pgina-esttica
+title: Laboratório 1 — Página estática
+level: beginner
+estimatedMinutes: 5
+prerequisites: ["lesson-020"]
+relatedLessons: ["lesson-022"]
+---
+
+# 18. Laboratório 1 — Página estática
+
+## Objetivo
+
+Publicar uma página sem criar uma imagem própria. O HTML fica em ConfigMap; Nginx é executado em Deployment; Service fornece endereço interno; Ingress publica na porta 8080.
+
+Arquitetura:
+
+```text
+Navegador → Traefik/Ingress → Service homepage → 2 Pods Nginx
+                                      ↑
+                               ConfigMap com HTML
+```
+
+## Manifest completo
+
+
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: homepage
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-html
+  namespace: homepage
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Meu primeiro site no Kubernetes</title>
+        <style>
+          body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }
+          main { max-width: 760px; margin: 10vh auto; padding: 2rem; background: white; border-radius: 18px; box-shadow: 0 12px 40px #0002; }
+          code { background: #eef2f7; padding: .2rem .4rem; border-radius: 5px; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>Kubernetes operacional</h1>
+          <p>Esta página está em um Pod gerenciado por um Deployment.</p>
+          <p>O HTML veio de um ConfigMap, o acesso interno passa por um Service e o acesso externo passa pelo Ingress.</p>
+          <p>Teste concluído em <code>http://localhost:8080</code>.</p>
+        </main>
+      </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+  namespace: homepage
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: homepage
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: homepage
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:stable-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: html
+          configMap:
+            name: homepage-html
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+  namespace: homepage
+spec:
+  selector:
+    app.kubernetes.io/name: homepage
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: homepage
+  namespace: homepage
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homepage
+                port:
+                  name: http
+```
+
+O volume `emptyDir` montado em `/tmp` mantém o filesystem principal somente leitura e, ao mesmo tempo, oferece ao Nginx um local temporário gravável. Os dados desse volume são descartados quando o Pod é removido.
+
+## Aplicar
+
+```bash
+cd kubernetes-wsl-k3d-labs/01-homepage
+./deploy.sh
+curl http://localhost:8080
+```
+
+## Observar
+
+```bash
+kubectl get all,ingress,configmap -n homepage
+kubectl describe deployment homepage -n homepage
+kubectl get pods -n homepage -o wide
+```
+
+## Testar autocorreção
+
+```bash
+POD=$(kubectl get pods -n homepage -o jsonpath='{.items[0].metadata.name}')
+kubectl delete pod "$POD" -n homepage
+kubectl get pods -n homepage -w
+```
+
+O Deployment percebe que há apenas uma réplica e cria outra.
+
+## Atualizar a página
+
+Edite o ConfigMap no arquivo e execute:
+
+```bash
+kubectl diff -f manifests/all.yaml
+kubectl apply -f manifests/all.yaml
+kubectl rollout restart deployment/homepage -n homepage
+kubectl rollout status deployment/homepage -n homepage
+```
+
+O restart garante que os Pods remontem a configuração imediatamente.
+
+## Limpar
+
+```bash
+./cleanup.sh
+```
+
+

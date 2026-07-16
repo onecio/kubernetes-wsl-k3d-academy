@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-html
+data:
+  index.html: |
+    <html><body style="font-family:system-ui;max-width:700px;margin:10vh auto"><h1>Kustomize</h1><p>Conteúdo definido na base.</p></body></html>

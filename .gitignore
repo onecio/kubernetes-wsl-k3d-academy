@@ -1,7 +1,5 @@
 # build output
 dist/
-
-# generated types
 .astro/
 
 # dependencies
@@ -20,5 +18,13 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-# jetbrains setting folder
+# IDE
+.vscode/settings.json
 .idea/
+
+# coverage
+coverage/
+
+# playwright
+test-results/
+playwright-report/

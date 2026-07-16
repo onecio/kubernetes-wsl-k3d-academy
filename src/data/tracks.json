@@ -1,0 +1,101 @@
+[
+  {
+    "id": "track-01",
+    "slug": "primeiros-passos",
+    "title": "Trilha 1 — Primeiros passos",
+    "description": "Contêineres, Kubernetes, arquitetura, control plane, workers, WSL2, Docker, K3d, K3s, kubectl e criação do primeiro cluster.",
+    "level": "beginner",
+    "lessonIds": [
+      "lesson-002",
+      "lesson-003",
+      "lesson-004",
+      "lesson-005",
+      "lesson-006",
+      "lesson-007",
+      "lesson-008",
+      "lesson-009",
+      "lesson-019",
+      "lesson-036"
+    ]
+  },
+  {
+    "id": "track-02",
+    "slug": "operacao-aplicacoes",
+    "title": "Trilha 2 — Operação de aplicações",
+    "description": "Namespace, Pod, Deployment, ReplicaSet, Service, Ingress, ConfigMap, Secret, volumes, probes, requests e limits.",
+    "level": "beginner",
+    "lessonIds": [
+      "lesson-012",
+      "lesson-013",
+      "lesson-014",
+      "lesson-015",
+      "lesson-016",
+      "lesson-017",
+      "lesson-018",
+      "lesson-019"
+    ]
+  },
+  {
+    "id": "track-03",
+    "slug": "sistemas-progressivos",
+    "title": "Trilha 3 — Sistemas progressivos",
+    "description": "Homepage, frontend e backend, SQLite, PostgreSQL, MySQL e microserviços.",
+    "level": "intermediate",
+    "lessonIds": [
+      "lesson-021",
+      "lesson-022",
+      "lesson-023",
+      "lesson-024"
+    ]
+  },
+  {
+    "id": "track-04",
+    "slug": "empacotamento",
+    "title": "Trilha 4 — Empacotamento",
+    "description": "Manifests, Kustomize, Helm, releases, upgrade e rollback.",
+    "level": "intermediate",
+    "lessonIds": [
+      "lesson-007",
+      "lesson-025",
+      "lesson-027",
+      "lesson-028",
+      "lesson-043"
+    ]
+  },
+  {
+    "id": "track-05",
+    "slug": "sre-devops",
+    "title": "Trilha 5 — SRE e DevOps",
+    "description": "CI/CD, GitHub Actions, rollout, rollback, observabilidade, backup, RPO, RTO, incidentes, SLI, SLO e error budget.",
+    "level": "advanced",
+    "lessonIds": [
+      "lesson-004",
+      "lesson-030",
+      "lesson-031",
+      "lesson-032",
+      "lesson-033",
+      "lesson-034",
+      "lesson-035",
+      "lesson-036",
+      "lesson-038",
+      "lesson-039",
+      "lesson-042",
+      "lesson-047"
+    ]
+  },
+  {
+    "id": "track-06",
+    "slug": "devsecops",
+    "title": "Trilha 6 — DevSecOps",
+    "description": "CodeQL, dependências, imagens, RBAC, NetworkPolicy, Secrets, supply chain e segurança dos workflows.",
+    "level": "advanced",
+    "lessonIds": [
+      "lesson-032",
+      "lesson-040",
+      "lesson-041",
+      "lesson-044",
+      "lesson-045",
+      "lesson-046"
+    ]
+  }
+]

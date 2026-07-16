@@ -1,0 +1,1648 @@
+[
+  {
+    "id": "lesson-001",
+    "slug": "parte-i-fundamentos-e-instalao",
+    "title": "PARTE I — FUNDAMENTOS E INSTALAÇÃO",
+    "summary": "",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# PARTE I — FUNDAMENTOS E INSTALAÇÃO\n",
+    "relatedLessons": [
+      "lesson-002"
+    ]
+  },
+  {
+    "id": "lesson-002",
+    "slug": "o-que-o-kubernetes-resolve",
+    "title": "O que o Kubernetes resolve",
+    "summary": "Um contêiner isolado é relativamente simples: você cria uma imagem e executa um processo. A dificuldade começa quando a aplicação precisa de várias réplicas, atualização sem indisponibilidade, recuperação automática, des",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-001"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 1. O que o Kubernetes resolve\n\nUm contêiner isolado é relativamente simples: você cria uma imagem e executa um processo. A dificuldade começa quando a aplicação precisa de várias réplicas, atualização sem indisponibilidade, recuperação automática, descoberta de serviços, armazenamento persistente, segredos, limites de recursos e distribuição entre máquinas.\n\nKubernetes é um sistema de **orquestração declarativa**. Você não descreve apenas comandos do tipo “inicie este processo”. Você declara o estado desejado: “quero três réplicas desta aplicação, usando esta imagem, acessíveis por este Service, com estes limites e estas verificações”. Os controladores comparam continuamente o estado real com o estado desejado e tentam corrigir a diferença.\n\nUma analogia útil:\n\n- **Imagem de contêiner:** receita pronta da aplicação.\n- **Pod:** unidade onde um ou mais contêineres convivem.\n- **Deployment:** gerente que mantém a quantidade e a versão dos Pods.\n- **Service:** endereço estável que encontra Pods substituíveis.\n- **Ingress:** recepção HTTP/HTTPS que encaminha visitantes para Services.\n- **ConfigMap e Secret:** configurações e credenciais entregues à aplicação.\n- **PVC:** pedido de um disco persistente.\n- **Namespace:** divisão lógica semelhante a um condomínio ou projeto.\n- **Control plane:** administração central que recebe e coordena decisões.\n- **Worker node:** máquina que executa os Pods.\n\n## O princípio mais importante\n\nPods são descartáveis. Não trate o nome ou o endereço IP de um Pod como permanente. Use controladores para recriá-los, Services para encontrá-los e volumes persistentes para dados que não podem desaparecer.\n\n",
+    "relatedLessons": [
+      "lesson-003"
+    ]
+  },
+  {
+    "id": "lesson-003",
+    "slug": "arquitetura-do-cluster",
+    "title": "Arquitetura do cluster",
+    "summary": "## 2.1 Control plane",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-002"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 2. Arquitetura do cluster\n\n## 2.1 Control plane\n\nO control plane administra o cluster.\n\n- **kube-apiserver:** porta de entrada da API. O `kubectl` conversa com ele.\n- **etcd ou datastore equivalente:** armazena o estado do cluster. No K3s de laboratório pode existir SQLite interno; clusters de alta disponibilidade normalmente usam etcd ou banco externo suportado.\n- **kube-scheduler:** escolhe em qual nó cada Pod será executado.\n- **kube-controller-manager:** executa controladores que reconciliam Deployments, Nodes, Jobs e outros objetos.\n- **cloud-controller-manager:** integra recursos do provedor de nuvem quando aplicável.\n\n## 2.2 Worker node\n\nO worker executa cargas.\n\n- **kubelet:** agente do nó que garante a execução dos Pods atribuídos.\n- **container runtime:** inicia contêineres; no K3s é utilizado containerd.\n- **CNI:** rede de Pods e políticas de rede.\n- **CSI:** integração com armazenamento.\n- **kube-proxy ou implementação equivalente:** regras de rede para Services.\n\n## 2.3 Componentes presentes no K3s\n\nO K3s agrega componentes em uma distribuição leve e inclui opções como CoreDNS, Metrics Server, Traefik e local-path-provisioner. No K3d, cada nó K3s é executado dentro de um contêiner Docker. Assim, um notebook pode simular um cluster com vários nós sem criar várias máquinas virtuais completas.\n\n## 2.4 O que o K3d simula e o que não simula\n\nO K3d permite testar a API Kubernetes, os controladores, os manifests, Services, Ingress, volumes locais, Helm, Kustomize e boa parte do ciclo de aplicação.\n\nEle não reproduz fielmente falha física, rede entre datacenters, balanceador de nuvem, discos de bloco reais, latência de múltiplas zonas, segurança de borda ou comportamento de hardware separado. Por isso, trate o laboratório como a primeira etapa da validação, não como a última.\n\n",
+    "relatedLessons": [
+      "lesson-004"
+    ]
+  },
+  {
+    "id": "lesson-004",
+    "slug": "verses-e-estratgia-de-atualizao",
+    "title": "Versões e estratégia de atualização",
+    "summary": "A linha-base desta edição é:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-003"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 3. Versões e estratégia de atualização\n\nA linha-base desta edição é:\n\n| Componente | Linha recomendada | Motivo |\n|---|---:|---|\n| Windows | Windows 11 atualizado | Melhor integração com WSL2 |\n| WSL | versão estável mais recente | Correções de rede, systemd e memória |\n| Ubuntu | 24.04 LTS | Base estável e suportada |\n| Docker Engine | pacote estável do repositório oficial | Runtime local sem depender do Docker Desktop |\n| K3d | 5.9.0 | Versão estável atual na data de referência |\n| K3s | 1.36.2+k3s1 | Mesma linha do Kubernetes 1.36.2 |\n| kubectl | 1.36.2 | Manter diferença máxima de uma versão minor do servidor |\n| Helm | 4.2.x para instalações novas; 3.21.x quando exigido por compatibilidade | Helm 4 é a linha atual; muitos pipelines ainda usam Helm 3 |\n\n## Regra de reprodutibilidade\n\nNão use `latest` para componentes críticos do laboratório. Fixe as versões em variáveis, arquivos de configuração e documentação. Antes de atualizar:\n\n1. Leia as notas da nova versão.\n2. Verifique APIs removidas e mudanças de comportamento.\n3. Crie um novo cluster descartável.\n4. Renderize Helm e Kustomize.\n5. Execute testes.\n6. Faça backup do ambiente que contém dados.\n7. Atualize primeiro desenvolvimento, depois homologação e finalmente produção.\n\nO tutorial mantém o K3s fixado em `rancher/k3s:v1.36.2-k3s1`. Em uma reinstalação futura, atualize deliberadamente esse valor somente após testes.\n\n",
+    "relatedLessons": [
+      "lesson-005"
+    ]
+  },
+  {
+    "id": "lesson-005",
+    "slug": "preparao-do-windows-e-instalao-do-wsl2",
+    "title": "Preparação do Windows e instalação do WSL2",
+    "summary": "## 4.1 Verificar virtualização",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-004"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "powershell",
+        "code": "wsl --update\nwsl --set-default-version 2\nwsl --install -d Ubuntu-24.04\n"
+      },
+      {
+        "lang": "powershell",
+        "code": "wsl --version\nwsl -l -v\n"
+      },
+      {
+        "lang": "bash",
+        "code": "systemctl is-system-running\n"
+      },
+      {
+        "lang": "bash",
+        "code": "sudo nano /etc/wsl.conf\n"
+      },
+      {
+        "lang": "ini",
+        "code": "[boot]\nsystemd=true\n"
+      },
+      {
+        "lang": "powershell",
+        "code": "wsl --shutdown\n"
+      },
+      {
+        "lang": "bash",
+        "code": "systemctl status\n"
+      },
+      {
+        "lang": "ini",
+        "code": "[wsl2]\nmemory=8GB\nprocessors=4\nswap=4GB\n\n[experimental]\nautoMemoryReclaim=gradual\n"
+      },
+      {
+        "lang": "powershell",
+        "code": "wsl --shutdown\n"
+      },
+      {
+        "lang": "bash",
+        "code": "mkdir -p ~/dev\ncd ~/dev\n"
+      },
+      {
+        "lang": "bash",
+        "code": "explorer.exe .\n"
+      }
+    ],
+    "content": "# 4. Preparação do Windows e instalação do WSL2\n\n## 4.1 Verificar virtualização\n\nNo Gerenciador de Tarefas, abra **Desempenho → CPU** e confirme que “Virtualização” aparece habilitada. Caso contrário, habilite Intel VT-x ou AMD-V no firmware/BIOS.\n\n## 4.2 Instalar WSL2 e Ubuntu\n\nAbra o PowerShell como administrador:\n\n```powershell\nwsl --update\nwsl --set-default-version 2\nwsl --install -d Ubuntu-24.04\n```\n\nReinicie o Windows se solicitado. Abra o Ubuntu, defina usuário e senha e valide no PowerShell:\n\n```powershell\nwsl --version\nwsl -l -v\n```\n\nA coluna `VERSION` da distribuição deve mostrar `2`.\n\n## 4.3 Habilitar systemd quando necessário\n\nDentro do Ubuntu:\n\n```bash\nsystemctl is-system-running\n```\n\nSe o systemd não estiver ativo, edite:\n\n```bash\nsudo nano /etc/wsl.conf\n```\n\nConteúdo:\n\n```ini\n[boot]\nsystemd=true\n```\n\nNo PowerShell:\n\n```powershell\nwsl --shutdown\n```\n\nAbra o Ubuntu novamente e valide:\n\n```bash\nsystemctl status\n```\n\n## 4.4 Limitar recursos do WSL\n\nCrie `C:\\Users\\SEU_USUARIO\\.wslconfig`:\n\n```ini\n[wsl2]\nmemory=8GB\nprocessors=4\nswap=4GB\n\n[experimental]\nautoMemoryReclaim=gradual\n```\n\nUse valores proporcionais ao computador. Para uma máquina com 8 GB de RAM total, reduza o laboratório para um agente e reserve cerca de 4 GB ao WSL.\n\nAplique:\n\n```powershell\nwsl --shutdown\n```\n\n## 4.5 Local correto para projetos\n\nUse o filesystem Linux:\n\n```bash\nmkdir -p ~/dev\ncd ~/dev\n```\n\nEvite builds intensivos em `/mnt/c`, pois o acesso entre os filesystems Windows e Linux pode ser mais lento e causar problemas com eventos de arquivos. Para abrir a pasta no Explorer:\n\n```bash\nexplorer.exe .\n```\n\n",
+    "relatedLessons": [
+      "lesson-006"
+    ]
+  },
+  {
+    "id": "lesson-006",
+    "slug": "instalao-do-docker-engine-no-ubuntu-wsl2",
+    "title": "Instalação do Docker Engine no Ubuntu WSL2",
+    "summary": "Há duas arquiteturas possíveis:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-005"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "docker version",
+      "docker info",
+      "docker run --rm hello-world",
+      "docker compose version"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "sudo apt update\nsudo apt remove -y docker.io docker-compose docker-compose-v2 docker-doc podman-docker containerd runc || true\n"
+      },
+      {
+        "lang": "bash",
+        "code": "sudo apt install -y ca-certificates curl gnupg git jq unzip\nsudo install -m 0755 -d /etc/apt/keyrings\nsudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc\nsudo chmod a+r /etc/apt/keyrings/docker.asc\n\nsudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF\nTypes: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: $(. /etc/os-release && echo \"${UBUNTU_CODENAME:-$VERSION_CODENAME}\")\nComponents: stable\nArchitectures: $(dpkg --print-architecture)\nSigned-By: /etc/apt/keyrings/docker.asc\nEOF\n"
+      },
+      {
+        "lang": "bash",
+        "code": "sudo apt update\nsudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\nsudo systemctl enable --now docker\nsudo systemctl status docker --no-pager\n"
+      },
+      {
+        "lang": "bash",
+        "code": "sudo usermod -aG docker \"$USER\"\nnewgrp docker\n"
+      },
+      {
+        "lang": "bash",
+        "code": "docker version\ndocker info\ndocker run --rm hello-world\ndocker compose version\n"
+      }
+    ],
+    "content": "# 5. Instalação do Docker Engine no Ubuntu WSL2\n\nHá duas arquiteturas possíveis:\n\n- **Docker Desktop com integração WSL2:** mais simples para uso pessoal, mas requer avaliação de licenciamento em organizações e governo.\n- **Docker Engine dentro do Ubuntu:** caminho adotado neste manual; reduz dependência do Docker Desktop e usa o daemon Linux diretamente.\n\nNão mantenha Docker Desktop integrado e um Docker Engine independente na mesma distribuição sem entender sockets e contextos, pois isso pode gerar comandos apontando para daemons diferentes.\n\n## 5.1 Remover pacotes conflitantes\n\n```bash\nsudo apt update\nsudo apt remove -y docker.io docker-compose docker-compose-v2 docker-doc podman-docker containerd runc || true\n```\n\n## 5.2 Adicionar o repositório oficial\n\n```bash\nsudo apt install -y ca-certificates curl gnupg git jq unzip\nsudo install -m 0755 -d /etc/apt/keyrings\nsudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc\nsudo chmod a+r /etc/apt/keyrings/docker.asc\n\nsudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF\nTypes: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: $(. /etc/os-release && echo \"${UBUNTU_CODENAME:-$VERSION_CODENAME}\")\nComponents: stable\nArchitectures: $(dpkg --print-architecture)\nSigned-By: /etc/apt/keyrings/docker.asc\nEOF\n```\n\n## 5.3 Instalar e iniciar\n\n```bash\nsudo apt update\nsudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\nsudo systemctl enable --now docker\nsudo systemctl status docker --no-pager\n```\n\n## 5.4 Permitir uso sem sudo\n\n```bash\nsudo usermod -aG docker \"$USER\"\nnewgrp docker\n```\n\nO grupo `docker` concede poder equivalente a root sobre o host. Em ambiente compartilhado, trate essa concessão como privilégio administrativo.\n\n## 5.5 Testar\n\n```bash\ndocker version\ndocker info\ndocker run --rm hello-world\ndocker compose version\n```\n\nSe `docker version` mostrar apenas o cliente e não o servidor, verifique `systemctl status docker` e o socket `/var/run/docker.sock`.\n\n",
+    "relatedLessons": [
+      "lesson-007"
+    ]
+  },
+  {
+    "id": "lesson-007",
+    "slug": "instalao-do-kubectl-k3d-e-helm",
+    "title": "Instalação do kubectl, K3d e Helm",
+    "summary": "## 6.1 kubectl",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-006"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl version --client",
+      "k3d version",
+      "helm version"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "KUBECTL_VERSION=\"v1.36.2\"\nARCH=\"amd64\"\n\ncurl -LO \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl\"\ncurl -LO \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256\"\necho \"$(cat kubectl.sha256)  kubectl\" | sha256sum --check\nsudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl\nrm -f kubectl kubectl.sha256\nkubectl version --client\n"
+      },
+      {
+        "lang": "bash",
+        "code": "curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash\nk3d version\n"
+      },
+      {
+        "lang": "bash",
+        "code": "HELM_VERSION=\"v4.2.3\"\ncurl -LO \"https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz\"\ntar -xzf \"helm-${HELM_VERSION}-linux-amd64.tar.gz\"\nsudo install -o root -g root -m 0755 linux-amd64/helm /usr/local/bin/helm\nrm -rf linux-amd64 \"helm-${HELM_VERSION}-linux-amd64.tar.gz\"\nhelm version\n"
+      },
+      {
+        "lang": "bash",
+        "code": "sudo apt install -y bash-completion\necho 'source <(kubectl completion bash)' >> ~/.bashrc\nsource ~/.bashrc\n"
+      },
+      {
+        "lang": "bash",
+        "code": "alias k='kubectl'\ncomplete -o default -F __start_kubectl k\n"
+      }
+    ],
+    "content": "# 6. Instalação do kubectl, K3d e Helm\n\n## 6.1 kubectl\n\nO `kubectl` é o cliente da API Kubernetes. Instale a mesma versão minor do cluster:\n\n```bash\nKUBECTL_VERSION=\"v1.36.2\"\nARCH=\"amd64\"\n\ncurl -LO \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl\"\ncurl -LO \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256\"\necho \"$(cat kubectl.sha256)  kubectl\" | sha256sum --check\nsudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl\nrm -f kubectl kubectl.sha256\nkubectl version --client\n```\n\nEm ARM64, substitua `amd64` por `arm64`.\n\n## 6.2 K3d\n\n```bash\ncurl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash\nk3d version\n```\n\nO parâmetro `TAG` impede que uma reinstalação futura receba uma versão inesperada.\n\n## 6.3 Helm\n\nPara Helm 4.2.3 em Linux AMD64:\n\n```bash\nHELM_VERSION=\"v4.2.3\"\ncurl -LO \"https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz\"\ntar -xzf \"helm-${HELM_VERSION}-linux-amd64.tar.gz\"\nsudo install -o root -g root -m 0755 linux-amd64/helm /usr/local/bin/helm\nrm -rf linux-amd64 \"helm-${HELM_VERSION}-linux-amd64.tar.gz\"\nhelm version\n```\n\nCaso um plugin ou pipeline ainda exija Helm 3, use a versão 3.21.3 e valide o plano de migração. Os Charts deste manual evitam recursos exclusivos de uma das linhas.\n\n## 6.4 Autocompletar e alias opcional\n\nO manual continuará usando `kubectl`. Para autocompletar:\n\n```bash\nsudo apt install -y bash-completion\necho 'source <(kubectl completion bash)' >> ~/.bashrc\nsource ~/.bashrc\n```\n\nExemplo opcional de alias:\n\n```bash\nalias k='kubectl'\ncomplete -o default -F __start_kubectl k\n```\n\nAliases economizam digitação, mas podem dificultar leitura de runbooks e scripts. Em documentação operacional, prefira o comando completo.\n\n",
+    "relatedLessons": [
+      "lesson-008"
+    ]
+  },
+  {
+    "id": "lesson-008",
+    "slug": "criando-o-cluster-com-arquivo-declarativo",
+    "title": "Criando o cluster com arquivo declarativo",
+    "summary": "Um comando longo funciona, mas um arquivo versionado é melhor para reinstalações. Ele registra nome, quantidade de nós, versão do K3s, portas e recursos.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-007"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "k3d cluster create --config k3d-cluster.yaml",
+      "kubectl wait --for=condition=Ready node --all --timeout=180s",
+      "kubectl config current-context",
+      "kubectl cluster-info",
+      "kubectl get nodes -o wide",
+      "kubectl get pods -A",
+      "kubectl get storageclass",
+      "kubectl get ingressclass",
+      "kubectl config current-context",
+      "k3d cluster stop lab-k8s",
+      "k3d cluster start lab-k8s",
+      "k3d cluster list",
+      "k3d cluster delete lab-k8s"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "mkdir -p ~/dev/kubernetes-lab/00-cluster\ncd ~/dev/kubernetes-lab/00-cluster\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: k3d.io/v1alpha5\nkind: Simple\nmetadata:\n  name: lab-k8s\nservers: 1\nagents: 2\nimage: rancher/k3s:v1.36.2-k3s1\nkubeAPI:\n  host: 127.0.0.1\n  hostPort: \"6445\"\nports:\n  - port: 8080:80\n    nodeFilters:\n      - loadbalancer\n  - port: 8443:443\n    nodeFilters:\n      - loadbalancer\noptions:\n  k3d:\n    wait: true\n    timeout: 180s\n  kubeconfig:\n    updateDefaultKubeconfig: true\n    switchCurrentContext: true\n  runtime:\n    serversMemory: 2g\n    agentsMemory: 1g\n"
+      },
+      {
+        "lang": "bash",
+        "code": "k3d cluster create --config k3d-cluster.yaml\nkubectl wait --for=condition=Ready node --all --timeout=180s\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl config current-context\nkubectl cluster-info\nkubectl get nodes -o wide\nkubectl get pods -A\nkubectl get storageclass\nkubectl get ingressclass\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl config current-context\n"
+      },
+      {
+        "lang": "bash",
+        "code": "k3d cluster stop lab-k8s\nk3d cluster start lab-k8s\nk3d cluster list\nk3d cluster delete lab-k8s\n"
+      }
+    ],
+    "content": "# 7. Criando o cluster com arquivo declarativo\n\nUm comando longo funciona, mas um arquivo versionado é melhor para reinstalações. Ele registra nome, quantidade de nós, versão do K3s, portas e recursos.\n\nCrie uma pasta:\n\n```bash\nmkdir -p ~/dev/kubernetes-lab/00-cluster\ncd ~/dev/kubernetes-lab/00-cluster\n```\n\nArquivo `k3d-cluster.yaml`:\n\n\n\n```yaml\napiVersion: k3d.io/v1alpha5\nkind: Simple\nmetadata:\n  name: lab-k8s\nservers: 1\nagents: 2\nimage: rancher/k3s:v1.36.2-k3s1\nkubeAPI:\n  host: 127.0.0.1\n  hostPort: \"6445\"\nports:\n  - port: 8080:80\n    nodeFilters:\n      - loadbalancer\n  - port: 8443:443\n    nodeFilters:\n      - loadbalancer\noptions:\n  k3d:\n    wait: true\n    timeout: 180s\n  kubeconfig:\n    updateDefaultKubeconfig: true\n    switchCurrentContext: true\n  runtime:\n    serversMemory: 2g\n    agentsMemory: 1g\n```\n\n\n## 7.1 Explicação campo a campo\n\n- `apiVersion` e `kind`: identificam o esquema de configuração do K3d, não um objeto da API Kubernetes.\n- `metadata.name`: forma o nome do cluster e dos contêineres Docker.\n- `servers: 1`: cria um nó servidor/control plane.\n- `agents: 2`: cria dois workers simulados.\n- `image`: fixa a versão do K3s.\n- `kubeAPI.host`: publica a API somente no loopback do computador.\n- `hostPort: 6445`: evita conflito com outras APIs na porta 6443.\n- `8080:80`: expõe o HTTP do load balancer K3d.\n- `8443:443`: expõe HTTPS.\n- `wait`: aguarda o cluster ficar disponível.\n- `updateDefaultKubeconfig`: inclui o contexto no arquivo `~/.kube/config`.\n- `switchCurrentContext`: muda o contexto atual para o novo cluster.\n- `serversMemory` e `agentsMemory`: limitam a memória dos contêineres que simulam nós.\n\n## 7.2 Criar\n\n```bash\nk3d cluster create --config k3d-cluster.yaml\nkubectl wait --for=condition=Ready node --all --timeout=180s\n```\n\n## 7.3 Validar\n\n```bash\nkubectl config current-context\nkubectl cluster-info\nkubectl get nodes -o wide\nkubectl get pods -A\nkubectl get storageclass\nkubectl get ingressclass\n```\n\nO contexto esperado é `k3d-lab-k8s`. Antes de qualquer exclusão, sempre confirme o contexto:\n\n```bash\nkubectl config current-context\n```\n\n## 7.4 Ciclo de vida\n\n```bash\nk3d cluster stop lab-k8s\nk3d cluster start lab-k8s\nk3d cluster list\nk3d cluster delete lab-k8s\n```\n\nParar preserva o cluster. Excluir remove os contêineres e os volumes associados ao cluster; mantenha manifests e códigos no Git para reconstrução.\n\n",
+    "relatedLessons": [
+      "lesson-009"
+    ]
+  },
+  {
+    "id": "lesson-009",
+    "slug": "como-o-kubectl-encontra-o-cluster",
+    "title": "Como o kubectl encontra o cluster",
+    "summary": "O `kubectl` usa um arquivo **kubeconfig**, normalmente `~/.kube/config`. Ele contém:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-008"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl config get-contexts",
+      "kubectl config current-context",
+      "kubectl config use-context k3d-lab-k8s",
+      "kubectl config view --minify",
+      "kubectl --kubeconfig ./homologacao.config get nodes",
+      "kubectl config view --merge --flatten > /tmp/config-merged"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl config get-contexts\nkubectl config current-context\nkubectl config use-context k3d-lab-k8s\nkubectl config view --minify\n"
+      },
+      {
+        "lang": "bash",
+        "code": "chmod 600 ~/.kube/config\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl --kubeconfig ./homologacao.config get nodes\n"
+      },
+      {
+        "lang": "bash",
+        "code": "export KUBECONFIG=\"$HOME/.kube/config:$HOME/.kube/outro-cluster.config\"\nkubectl config view --merge --flatten > /tmp/config-merged\n"
+      }
+    ],
+    "content": "# 8. Como o kubectl encontra o cluster\n\nO `kubectl` usa um arquivo **kubeconfig**, normalmente `~/.kube/config`. Ele contém:\n\n- **clusters:** endereços e certificados de APIs.\n- **users:** credenciais ou mecanismos de autenticação.\n- **contexts:** combinação de cluster, usuário e namespace padrão.\n- **current-context:** contexto selecionado.\n\nComandos úteis:\n\n```bash\nkubectl config get-contexts\nkubectl config current-context\nkubectl config use-context k3d-lab-k8s\nkubectl config view --minify\n```\n\nEm produção, o kubeconfig é sensível. Ele pode permitir administração do cluster. Proteja-o:\n\n```bash\nchmod 600 ~/.kube/config\n```\n\nPara usar um arquivo específico:\n\n```bash\nkubectl --kubeconfig ./homologacao.config get nodes\n```\n\nOu temporariamente:\n\n```bash\nexport KUBECONFIG=\"$HOME/.kube/config:$HOME/.kube/outro-cluster.config\"\nkubectl config view --merge --flatten > /tmp/config-merged\n```\n\n",
+    "relatedLessons": [
+      "lesson-010"
+    ]
+  },
+  {
+    "id": "lesson-010",
+    "slug": "anatomia-de-um-objeto-kubernetes",
+    "title": "Anatomia de um objeto Kubernetes",
+    "summary": "Exemplo mínimo:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-009"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl create namespace laboratorio",
+      "kubectl create deployment exemplo --image=nginx:stable-alpine -n laboratorio",
+      "kubectl diff -f manifests/",
+      "kubectl apply -f manifests/",
+      "kubectl create deployment exemplo --image=nginx:stable-alpine \\",
+      "kubectl create service clusterip exemplo --tcp=80:8080 \\"
+    ],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: exemplo\n  namespace: laboratorio\n  labels:\n    app: exemplo\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: exemplo\n  template:\n    metadata:\n      labels:\n        app: exemplo\n    spec:\n      containers:\n        - name: web\n          image: nginx:stable-alpine\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl create namespace laboratorio\nkubectl create deployment exemplo --image=nginx:stable-alpine -n laboratorio\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl diff -f manifests/\nkubectl apply -f manifests/\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl create deployment exemplo --image=nginx:stable-alpine \\\n  --dry-run=client -o yaml > deployment.yaml\n\nkubectl create service clusterip exemplo --tcp=80:8080 \\\n  --dry-run=client -o yaml > service.yaml\n"
+      }
+    ],
+    "content": "# 9. Anatomia de um objeto Kubernetes\n\nExemplo mínimo:\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: exemplo\n  namespace: laboratorio\n  labels:\n    app: exemplo\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: exemplo\n  template:\n    metadata:\n      labels:\n        app: exemplo\n    spec:\n      containers:\n        - name: web\n          image: nginx:stable-alpine\n```\n\n- `apiVersion`: grupo e versão da API.\n- `kind`: tipo do recurso.\n- `metadata`: identidade, namespace, labels e annotations.\n- `spec`: estado desejado.\n- `status`: estado observado, normalmente preenchido pelo cluster.\n\n## Imperativo e declarativo\n\nImperativo é útil para exploração:\n\n```bash\nkubectl create namespace laboratorio\nkubectl create deployment exemplo --image=nginx:stable-alpine -n laboratorio\n```\n\nDeclarativo é a forma recomendada para trabalho reproduzível:\n\n```bash\nkubectl diff -f manifests/\nkubectl apply -f manifests/\n```\n\n`kubectl apply` cria ou ajusta recursos para refletir os arquivos. `kubectl diff` mostra previamente as mudanças. Guarde os arquivos no Git; não dependa de comandos esquecidos no histórico do terminal.\n\n## Dry run para gerar modelos\n\n```bash\nkubectl create deployment exemplo --image=nginx:stable-alpine \\\n  --dry-run=client -o yaml > deployment.yaml\n\nkubectl create service clusterip exemplo --tcp=80:8080 \\\n  --dry-run=client -o yaml > service.yaml\n```\n\n",
+    "relatedLessons": [
+      "lesson-011"
+    ]
+  },
+  {
+    "id": "lesson-011",
+    "slug": "parte-ii-recursos-e-artefatos-kubernetes",
+    "title": "PARTE II — RECURSOS E ARTEFATOS KUBERNETES",
+    "summary": "",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-010"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# PARTE II — RECURSOS E ARTEFATOS KUBERNETES\n",
+    "relatedLessons": [
+      "lesson-012"
+    ]
+  },
+  {
+    "id": "lesson-012",
+    "slug": "namespace-labels-annotations-e-selectors",
+    "title": "Namespace, labels, annotations e selectors",
+    "summary": "## Namespace",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-011"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl create namespace dev",
+      "kubectl get namespaces",
+      "kubectl get pods -n dev",
+      "kubectl get pods -A",
+      "kubectl config set-context --current --namespace=dev",
+      "kubectl get pods -l app.kubernetes.io/component=api",
+      "kubectl get pods --show-labels"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl create namespace dev\nkubectl get namespaces\nkubectl get pods -n dev\nkubectl get pods -A\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl config set-context --current --namespace=dev\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "labels:\n  app.kubernetes.io/name: catalog\n  app.kubernetes.io/component: api\n  app.kubernetes.io/instance: production\n  app.kubernetes.io/version: \"1.4.2\"\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get pods -l app.kubernetes.io/component=api\nkubectl get pods --show-labels\n"
+      }
+    ],
+    "content": "# 10. Namespace, labels, annotations e selectors\n\n## Namespace\n\nNamespace separa logicamente recursos. Exemplos: `dev`, `homologacao`, `producao`, `monitoring` e `security`.\n\n```bash\nkubectl create namespace dev\nkubectl get namespaces\nkubectl get pods -n dev\nkubectl get pods -A\n```\n\nNão confunda namespace com isolamento absoluto. Segurança depende de RBAC, NetworkPolicy, Pod Security, quotas e configuração adequada.\n\nDefinir namespace padrão no contexto:\n\n```bash\nkubectl config set-context --current --namespace=dev\n```\n\n## Labels\n\nLabels são pares chave/valor usados para seleção e organização:\n\n```yaml\nlabels:\n  app.kubernetes.io/name: catalog\n  app.kubernetes.io/component: api\n  app.kubernetes.io/instance: production\n  app.kubernetes.io/version: \"1.4.2\"\n```\n\nConsultar:\n\n```bash\nkubectl get pods -l app.kubernetes.io/component=api\nkubectl get pods --show-labels\n```\n\n## Selectors\n\nUm Service e um Deployment encontram Pods por labels. Se os labels do template não combinarem com os selectors, o tráfego ou o controlador não encontrará os Pods.\n\n## Annotations\n\nAnnotations armazenam metadados não usados como identidade, como descrição, checksum de configuração ou instruções para controladores. Não use annotations como depósito de segredos.\n\n",
+    "relatedLessons": [
+      "lesson-013"
+    ]
+  },
+  {
+    "id": "lesson-013",
+    "slug": "workloads-pod-e-controladores",
+    "title": "Workloads: Pod e controladores",
+    "summary": "## Pod",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-012"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get deployments",
+      "kubectl rollout status deployment/minha-api",
+      "kubectl rollout history deployment/minha-api",
+      "kubectl rollout undo deployment/minha-api",
+      "kubectl get daemonsets -A"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl get deployments\nkubectl rollout status deployment/minha-api\nkubectl rollout history deployment/minha-api\nkubectl rollout undo deployment/minha-api\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get daemonsets -A\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: batch/v1\nkind: Job\nmetadata: {name: migration}\nspec:\n  backoffLimit: 3\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: migrate\n          image: minha-api:1.2.0\n          command: [\"python\", \"manage.py\", \"migrate\"]\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata: {name: cleanup}\nspec:\n  schedule: \"0 2 * * *\"\n  concurrencyPolicy: Forbid\n  successfulJobsHistoryLimit: 3\n  failedJobsHistoryLimit: 3\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - name: cleanup\n              image: minha-app:1.0.0\n              command: [\"python\", \"cleanup.py\"]\n"
+      }
+    ],
+    "content": "# 11. Workloads: Pod e controladores\n\n## Pod\n\nPod é a menor unidade agendada. Contêineres no mesmo Pod compartilham rede e podem compartilhar volumes. Use múltiplos contêineres no mesmo Pod quando eles formam uma unidade inseparável, como aplicação e sidecar de proxy ou coleta.\n\nEvite criar Pods soltos em produção. Se o Pod desaparecer, nenhum controlador o recria.\n\n## ReplicaSet\n\nMantém uma quantidade de Pods, mas normalmente é gerenciado por um Deployment. Não edite ReplicaSets de Deployment diretamente.\n\n## Deployment\n\nIndicado para aplicações stateless. Gerencia réplicas, atualização gradual e rollback.\n\n```bash\nkubectl get deployments\nkubectl rollout status deployment/minha-api\nkubectl rollout history deployment/minha-api\nkubectl rollout undo deployment/minha-api\n```\n\n## StatefulSet\n\nIndicado quando Pods precisam de identidade estável, ordem de criação ou volumes individuais. Bancos são exemplos didáticos, mas produção frequentemente utiliza serviço gerenciado ou operador especializado.\n\nCaracterísticas:\n\n- nomes previsíveis: `postgres-0`, `postgres-1`;\n- `serviceName` associado a Service headless;\n- `volumeClaimTemplates` para PVC por réplica;\n- atualização ordenada.\n\n## DaemonSet\n\nGarante um Pod por nó elegível. Usado para agentes de log, monitoramento, CNI, CSI e segurança.\n\n```bash\nkubectl get daemonsets -A\n```\n\n## Job\n\nExecuta uma tarefa até conclusão: migração, importação ou processamento em lote.\n\n```yaml\napiVersion: batch/v1\nkind: Job\nmetadata: {name: migration}\nspec:\n  backoffLimit: 3\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: migrate\n          image: minha-api:1.2.0\n          command: [\"python\", \"manage.py\", \"migrate\"]\n```\n\n## CronJob\n\nAgenda Jobs recorrentes:\n\n```yaml\napiVersion: batch/v1\nkind: CronJob\nmetadata: {name: cleanup}\nspec:\n  schedule: \"0 2 * * *\"\n  concurrencyPolicy: Forbid\n  successfulJobsHistoryLimit: 3\n  failedJobsHistoryLimit: 3\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - name: cleanup\n              image: minha-app:1.0.0\n              command: [\"python\", \"cleanup.py\"]\n```\n\nUse timezone e comportamento de concorrência conscientemente. Não transforme CronJob em substituto de uma fila robusta para tarefas críticas.\n\n",
+    "relatedLessons": [
+      "lesson-014"
+    ]
+  },
+  {
+    "id": "lesson-014",
+    "slug": "rede-service-dns-ingress-e-gateway",
+    "title": "Rede: Service, DNS, Ingress e Gateway",
+    "summary": "## Service ClusterIP",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-013"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "apiVersion: v1\nkind: Service\nmetadata: {name: api}\nspec:\n  selector: {app: api}\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8000\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata: {name: web}\nspec:\n  ingressClassName: traefik\n  rules:\n    - host: app.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: web\n                port: {name: http}\n"
+      }
+    ],
+    "content": "# 12. Rede: Service, DNS, Ingress e Gateway\n\n## Service ClusterIP\n\nÉ o tipo padrão. Cria endereço virtual interno estável.\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata: {name: api}\nspec:\n  selector: {app: api}\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8000\n```\n\nDentro do mesmo namespace, outro Pod acessa `http://api`. Entre namespaces: `http://api.namespace.svc.cluster.local`.\n\n## NodePort\n\nAbre uma porta em cada nó. Útil em laboratório ou integrações específicas; normalmente não é a primeira escolha para exposição HTTP pública.\n\n## LoadBalancer\n\nSolicita um balanceador ao provedor de nuvem ou implementação local. Em K3d, o load balancer do K3d e o Ingress são mais convenientes.\n\n## ExternalName\n\nCria um alias DNS para nome externo. Não faz proxy e requer atenção a TLS e resolução.\n\n## Service headless\n\nCom `clusterIP: None`, retorna endereços dos Pods. É comum com StatefulSet.\n\n## Ingress\n\nIngress define rotas HTTP/HTTPS, mas precisa de um Ingress Controller, como Traefik.\n\n```yaml\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata: {name: web}\nspec:\n  ingressClassName: traefik\n  rules:\n    - host: app.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: web\n                port: {name: http}\n```\n\nNo laboratório sem host, acesse `http://localhost:8080`.\n\n## Gateway API\n\nGateway API evolui conceitos de exposição com recursos como GatewayClass, Gateway e HTTPRoute. É mais expressiva e adequada a delegação entre equipes, mas depende de suporte do controlador. Aprenda Ingress primeiro e avalie Gateway API para arquiteturas modernas.\n\n## Fluxo de uma requisição\n\nNavegador → porta 8080 do Windows/WSL → load balancer do K3d → Traefik → regra Ingress → Service → Pod selecionado.\n\n",
+    "relatedLessons": [
+      "lesson-015"
+    ]
+  },
+  {
+    "id": "lesson-015",
+    "slug": "configmap-secret-e-downward-api",
+    "title": "ConfigMap, Secret e Downward API",
+    "summary": "## ConfigMap",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-014"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl create configmap app-config \\",
+      "kubectl create secret generic database \\"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl create configmap app-config \\\n  --from-literal=LOG_LEVEL=INFO \\\n  --from-file=app.conf \\\n  --dry-run=client -o yaml > configmap.yaml\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl create secret generic database \\\n  --from-literal=username=app \\\n  --from-literal=password='troque-esta-senha' \\\n  --dry-run=client -o yaml > secret.yaml\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "env:\n  - name: POD_NAME\n    valueFrom:\n      fieldRef:\n        fieldPath: metadata.name\n"
+      }
+    ],
+    "content": "# 13. ConfigMap, Secret e Downward API\n\n## ConfigMap\n\nArmazena configuração não sensível: URLs, flags, arquivos de configuração e HTML.\n\n```bash\nkubectl create configmap app-config \\\n  --from-literal=LOG_LEVEL=INFO \\\n  --from-file=app.conf \\\n  --dry-run=client -o yaml > configmap.yaml\n```\n\nPode ser exposto como variável ou volume.\n\n## Secret\n\nArmazena valores sensíveis, mas o conteúdo em YAML é apenas codificado em Base64, não criptografado por si só. Proteção real exige RBAC, criptografia em repouso, KMS ou solução externa.\n\n```bash\nkubectl create secret generic database \\\n  --from-literal=username=app \\\n  --from-literal=password='troque-esta-senha' \\\n  --dry-run=client -o yaml > secret.yaml\n```\n\nNão faça commit de Secret real. Alternativas de produção:\n\n- External Secrets Operator com cofre de nuvem;\n- Sealed Secrets;\n- SOPS com KMS/PGP;\n- CSI Secrets Store;\n- injeção por plataforma.\n\n## Downward API\n\nExpõe dados do próprio Pod, como nome, namespace e labels:\n\n```yaml\nenv:\n  - name: POD_NAME\n    valueFrom:\n      fieldRef:\n        fieldPath: metadata.name\n```\n\n## Atualização de configuração\n\nVariáveis de ambiente só mudam após recriar Pods. Volumes de ConfigMap podem ser atualizados, mas a aplicação precisa reler. Uma prática de Helm é colocar checksum da configuração no template do Pod para disparar rollout quando a configuração muda.\n\n",
+    "relatedLessons": [
+      "lesson-016"
+    ]
+  },
+  {
+    "id": "lesson-016",
+    "slug": "volumes-e-persistncia",
+    "title": "Volumes e persistência",
+    "summary": "## 14.1 Por que volume existe",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-015"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "volumes:\n  - name: cache\n    emptyDir:\n      sizeLimit: 1Gi\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "volumes:\n  - name: config\n    configMap: {name: app-config}\n  - name: credentials\n    secret: {secretName: app-secret}\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: data\nspec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: local-path\n  resources:\n    requests:\n      storage: 2Gi\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "volumeMounts:\n  - name: data\n    mountPath: /data\nvolumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: data\n"
+      }
+    ],
+    "content": "# 14. Volumes e persistência\n\n## 14.1 Por que volume existe\n\nO filesystem gravável do contêiner é efêmero. Ao substituir o contêiner, dados podem desaparecer. Volumes fornecem armazenamento compartilhado ou persistente.\n\n## 14.2 Volumes efêmeros\n\n### emptyDir\n\nCriado quando o Pod nasce e removido quando o Pod deixa o nó. Sobrevive ao reinício de um contêiner dentro do mesmo Pod, mas não à remoção do Pod.\n\n```yaml\nvolumes:\n  - name: cache\n    emptyDir:\n      sizeLimit: 1Gi\n```\n\nUsos: cache, arquivos temporários e troca entre sidecars.\n\n### ConfigMap e Secret como volume\n\n```yaml\nvolumes:\n  - name: config\n    configMap: {name: app-config}\n  - name: credentials\n    secret: {secretName: app-secret}\n```\n\n### projected\n\nCombina ConfigMap, Secret, ServiceAccountToken e Downward API em um volume.\n\n## 14.3 Volumes ligados ao nó\n\n### hostPath\n\nMonta um caminho do nó. É poderoso e perigoso, cria dependência do host e pode expor arquivos sensíveis. Evite para aplicações comuns em produção.\n\n### local PersistentVolume\n\nRepresenta armazenamento local de um nó com agendamento consciente. Se o nó falhar, o dado não migra automaticamente.\n\n## 14.4 Persistência com PV e PVC\n\n- **PersistentVolume (PV):** capacidade de armazenamento oferecida ao cluster.\n- **PersistentVolumeClaim (PVC):** pedido feito pela aplicação.\n- **StorageClass:** forma de provisionar volumes dinamicamente.\n\nExemplo:\n\n```yaml\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: data\nspec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: local-path\n  resources:\n    requests:\n      storage: 2Gi\n```\n\nMontagem:\n\n```yaml\nvolumeMounts:\n  - name: data\n    mountPath: /data\nvolumes:\n  - name: data\n    persistentVolumeClaim:\n      claimName: data\n```\n\n## 14.5 Modos de acesso\n\n- `ReadWriteOnce` (RWO): leitura/escrita por um nó.\n- `ReadWriteOncePod` (RWOP): leitura/escrita por um único Pod.\n- `ReadOnlyMany` (ROX): leitura por vários nós.\n- `ReadWriteMany` (RWX): leitura/escrita por vários nós, depende do storage.\n\nO modo solicitado não garante que o backend suporte o comportamento desejado. Verifique o CSI e o provedor.\n\n## 14.6 Reclaim policy\n\n- `Delete`: volume é removido quando a claim é liberada, conforme a classe.\n- `Retain`: preserva dados para recuperação manual.\n\n## 14.7 SQLite\n\nSQLite é um arquivo local. No laboratório, use um único Pod de backend e estratégia `Recreate`. Não escale várias réplicas gravando no mesmo arquivo sem arquitetura específica. SQLite é ótimo para aplicações simples e edge, mas não substitui automaticamente PostgreSQL em sistemas concorrentes.\n\n## 14.8 Bancos de dados em produção\n\nPara PostgreSQL/MySQL críticos, prefira serviço gerenciado ou operador maduro, backups testados, replicação, monitoramento, política de recuperação e volumes adequados. Um StatefulSet de uma réplica demonstra Kubernetes, mas não fornece alta disponibilidade.\n\n",
+    "relatedLessons": [
+      "lesson-017"
+    ]
+  },
+  {
+    "id": "lesson-017",
+    "slug": "segurana-de-execuo-e-identidade",
+    "title": "Segurança de execução e identidade",
+    "summary": "## SecurityContext",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-016"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "securityContext:\n  runAsNonRoot: true\n  seccompProfile:\n    type: RuntimeDefault\ncontainers:\n  - name: app\n    securityContext:\n      allowPrivilegeEscalation: false\n      readOnlyRootFilesystem: true\n      capabilities:\n        drop: [\"ALL\"]\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "automountServiceAccountToken: false\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "metadata:\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/audit: restricted\n    pod-security.kubernetes.io/warn: restricted\n"
+      }
+    ],
+    "content": "# 15. Segurança de execução e identidade\n\n## SecurityContext\n\nModelo recomendado:\n\n```yaml\nsecurityContext:\n  runAsNonRoot: true\n  seccompProfile:\n    type: RuntimeDefault\ncontainers:\n  - name: app\n    securityContext:\n      allowPrivilegeEscalation: false\n      readOnlyRootFilesystem: true\n      capabilities:\n        drop: [\"ALL\"]\n```\n\nA aplicação precisa ser compatível com filesystem somente leitura e usuário não root. Use `emptyDir` para diretórios temporários necessários.\n\n## ServiceAccount\n\nTodo Pod recebe uma ServiceAccount. Se a aplicação não usa a API Kubernetes:\n\n```yaml\nautomountServiceAccountToken: false\n```\n\n## RBAC\n\nRBAC define quem pode fazer o quê.\n\n- `Role`: permissões em namespace.\n- `ClusterRole`: permissões no cluster ou reutilizáveis.\n- `RoleBinding`: liga Role/ClusterRole a sujeitos em namespace.\n- `ClusterRoleBinding`: liga ClusterRole no cluster inteiro.\n\nPrincípio: menor privilégio. Evite `cluster-admin` para aplicações e pipelines.\n\n## Pod Security Standards\n\nNamespaces podem exigir perfil `restricted`:\n\n```yaml\nmetadata:\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/audit: restricted\n    pod-security.kubernetes.io/warn: restricted\n```\n\nTeste primeiro em `warn` e `audit` quando migrar sistemas legados.\n\n",
+    "relatedLessons": [
+      "lesson-018"
+    ]
+  },
+  {
+    "id": "lesson-018",
+    "slug": "sade-recursos-e-disponibilidade",
+    "title": "Saúde, recursos e disponibilidade",
+    "summary": "## Startup, readiness e liveness probes",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-017"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl top nodes",
+      "kubectl top pods -A"
+    ],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "readinessProbe:\n  httpGet: {path: /health/ready, port: http}\n  initialDelaySeconds: 3\n  periodSeconds: 5\nlivenessProbe:\n  httpGet: {path: /health/live, port: http}\n  initialDelaySeconds: 20\n  periodSeconds: 10\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl top nodes\nkubectl top pods -A\n"
+      }
+    ],
+    "content": "# 16. Saúde, recursos e disponibilidade\n\n## Startup, readiness e liveness probes\n\n- **startupProbe:** protege aplicações lentas durante inicialização.\n- **readinessProbe:** decide se o Pod pode receber tráfego.\n- **livenessProbe:** detecta processo travado e reinicia o contêiner.\n\nNão use liveness agressiva. Uma dependência externa temporariamente indisponível não deve necessariamente provocar ciclos de reinício.\n\n```yaml\nreadinessProbe:\n  httpGet: {path: /health/ready, port: http}\n  initialDelaySeconds: 3\n  periodSeconds: 5\nlivenessProbe:\n  httpGet: {path: /health/live, port: http}\n  initialDelaySeconds: 20\n  periodSeconds: 10\n```\n\n## Requests e limits\n\n- `requests`: reserva usada pelo scheduler.\n- `limits`: teto imposto ao contêiner.\n\nCPU é compressível e pode sofrer throttling. Memória acima do limite pode causar OOMKill.\n\n## HPA\n\nHorizontalPodAutoscaler ajusta réplicas com métricas. Requer requests e Metrics Server:\n\n```bash\nkubectl top nodes\nkubectl top pods -A\n```\n\n## PDB\n\nPodDisruptionBudget limita indisponibilidade em interrupções voluntárias, como manutenção de nó. Não impede falha abrupta.\n\n## ResourceQuota e LimitRange\n\nImpedem que um namespace consuma recursos ilimitados e aplicam padrões.\n\n## Afinidade e topology spread\n\nDistribua réplicas entre nós e zonas para reduzir falha correlacionada. No laboratório, isso ensina agendamento; em produção, use labels de topologia reais.\n\n",
+    "relatedLessons": [
+      "lesson-019"
+    ]
+  },
+  {
+    "id": "lesson-019",
+    "slug": "catlogo-didtico-de-comandos-kubectl",
+    "title": "Catálogo didático de comandos kubectl",
+    "summary": "## Descoberta",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-018"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl api-resources",
+      "kubectl explain deployment",
+      "kubectl explain deployment.spec.strategy",
+      "kubectl get namespaces",
+      "kubectl get all -n minha-app",
+      "kubectl get pods -n minha-app -o wide",
+      "kubectl get deployment api -n minha-app -o yaml",
+      "kubectl describe pod NOME -n minha-app",
+      "kubectl get events -n minha-app --sort-by=.metadata.creationTimestamp",
+      "kubectl logs NOME_DO_POD -n minha-app",
+      "kubectl logs NOME_DO_POD -n minha-app --previous",
+      "kubectl logs -f deployment/api -n minha-app --all-containers",
+      "kubectl logs NOME_DO_POD -c sidecar -n minha-app --tail=200",
+      "kubectl exec -it NOME_DO_POD -n minha-app -- sh",
+      "kubectl cp ./arquivo.txt minha-app/NOME_DO_POD:/tmp/arquivo.txt",
+      "kubectl port-forward service/api 9000:80 -n minha-app",
+      "kubectl diff -f manifests/",
+      "kubectl apply -f manifests/",
+      "kubectl apply -k overlays/dev",
+      "kubectl delete -f manifests/",
+      "kubectl set image deployment/api api=ghcr.io/org/api:1.2.0 -n minha-app",
+      "kubectl rollout status deployment/api -n minha-app --timeout=300s",
+      "kubectl rollout history deployment/api -n minha-app",
+      "kubectl rollout undo deployment/api -n minha-app",
+      "kubectl rollout restart deployment/api -n minha-app"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl api-resources\nkubectl explain deployment\nkubectl explain deployment.spec.strategy\nkubectl get namespaces\nkubectl get all -n minha-app\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get pods -n minha-app -o wide\nkubectl get deployment api -n minha-app -o yaml\nkubectl describe pod NOME -n minha-app\nkubectl get events -n minha-app --sort-by=.metadata.creationTimestamp\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl logs NOME_DO_POD -n minha-app\nkubectl logs NOME_DO_POD -n minha-app --previous\nkubectl logs -f deployment/api -n minha-app --all-containers\nkubectl logs NOME_DO_POD -c sidecar -n minha-app --tail=200\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl exec -it NOME_DO_POD -n minha-app -- sh\nkubectl cp ./arquivo.txt minha-app/NOME_DO_POD:/tmp/arquivo.txt\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl port-forward service/api 9000:80 -n minha-app\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl diff -f manifests/\nkubectl apply -f manifests/\nkubectl apply -k overlays/dev\nkubectl delete -f manifests/\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl set image deployment/api api=ghcr.io/org/api:1.2.0 -n minha-app\nkubectl rollout status deployment/api -n minha-app --timeout=300s\nkubectl rollout history deployment/api -n minha-app\nkubectl rollout undo deployment/api -n minha-app\nkubectl rollout restart deployment/api -n minha-app\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl scale deployment/api --replicas=4 -n minha-app\nkubectl autoscale deployment/api --cpu-percent=70 --min=2 --max=6 -n minha-app\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get pods -n minha-app -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.phase}{\"\\n\"}{end}'\nkubectl get pods -n minha-app -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,STATUS:.status.phase\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl auth can-i get pods -n minha-app\nkubectl auth can-i create deployments -n minha-app --as=system:serviceaccount:minha-app:ci\n"
+      }
+    ],
+    "content": "# 17. Catálogo didático de comandos kubectl\n\n## Descoberta\n\n```bash\nkubectl api-resources\nkubectl explain deployment\nkubectl explain deployment.spec.strategy\nkubectl get namespaces\nkubectl get all -n minha-app\n```\n\n`api-resources` lista tipos reconhecidos. `explain` consulta o esquema da API e reduz dependência de memória.\n\n## Inspeção\n\n```bash\nkubectl get pods -n minha-app -o wide\nkubectl get deployment api -n minha-app -o yaml\nkubectl describe pod NOME -n minha-app\nkubectl get events -n minha-app --sort-by=.metadata.creationTimestamp\n```\n\n`get` fornece visão estruturada; `describe` combina estado e eventos; eventos ajudam a diagnosticar agendamento, pull de imagem e volumes.\n\n## Logs\n\n```bash\nkubectl logs NOME_DO_POD -n minha-app\nkubectl logs NOME_DO_POD -n minha-app --previous\nkubectl logs -f deployment/api -n minha-app --all-containers\nkubectl logs NOME_DO_POD -c sidecar -n minha-app --tail=200\n```\n\n`--previous` é essencial quando um contêiner reiniciou.\n\n## Execução e cópia\n\n```bash\nkubectl exec -it NOME_DO_POD -n minha-app -- sh\nkubectl cp ./arquivo.txt minha-app/NOME_DO_POD:/tmp/arquivo.txt\n```\n\nNão transforme `exec` em forma normal de administrar aplicações. Prefira imagens imutáveis e automação.\n\n## Port-forward\n\n```bash\nkubectl port-forward service/api 9000:80 -n minha-app\n```\n\nAcesse `http://localhost:9000`. É útil para diagnóstico, não é exposição permanente.\n\n## Aplicação e comparação\n\n```bash\nkubectl diff -f manifests/\nkubectl apply -f manifests/\nkubectl apply -k overlays/dev\nkubectl delete -f manifests/\n```\n\n## Rollout\n\n```bash\nkubectl set image deployment/api api=ghcr.io/org/api:1.2.0 -n minha-app\nkubectl rollout status deployment/api -n minha-app --timeout=300s\nkubectl rollout history deployment/api -n minha-app\nkubectl rollout undo deployment/api -n minha-app\nkubectl rollout restart deployment/api -n minha-app\n```\n\n## Escala\n\n```bash\nkubectl scale deployment/api --replicas=4 -n minha-app\nkubectl autoscale deployment/api --cpu-percent=70 --min=2 --max=6 -n minha-app\n```\n\n## Formatação e JSONPath\n\n```bash\nkubectl get pods -n minha-app -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.phase}{\"\\n\"}{end}'\nkubectl get pods -n minha-app -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName,STATUS:.status.phase\n```\n\n## Diagnóstico de autorização\n\n```bash\nkubectl auth can-i get pods -n minha-app\nkubectl auth can-i create deployments -n minha-app --as=system:serviceaccount:minha-app:ci\n```\n\n",
+    "relatedLessons": [
+      "lesson-020"
+    ]
+  },
+  {
+    "id": "lesson-020",
+    "slug": "parte-iii-laboratrios-progressivos",
+    "title": "PARTE III — LABORATÓRIOS PROGRESSIVOS",
+    "summary": "",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-019"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# PARTE III — LABORATÓRIOS PROGRESSIVOS\n",
+    "relatedLessons": [
+      "lesson-021"
+    ]
+  },
+  {
+    "id": "lesson-021",
+    "slug": "laboratrio-1-pgina-esttica",
+    "title": "Laboratório 1 — Página estática",
+    "summary": "## Objetivo",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-020"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get all,ingress,configmap -n homepage",
+      "kubectl describe deployment homepage -n homepage",
+      "kubectl get pods -n homepage -o wide",
+      "kubectl delete pod \"$POD\" -n homepage",
+      "kubectl get pods -n homepage -w",
+      "kubectl diff -f manifests/all.yaml",
+      "kubectl apply -f manifests/all.yaml",
+      "kubectl rollout restart deployment/homepage -n homepage",
+      "kubectl rollout status deployment/homepage -n homepage"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "Navegador → Traefik/Ingress → Service homepage → 2 Pods Nginx\n                                      ↑\n                               ConfigMap com HTML\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: homepage\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/audit: restricted\n    pod-security.kubernetes.io/warn: restricted\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: homepage-html\n  namespace: homepage\ndata:\n  index.html: |\n    <!doctype html>\n    <html lang=\"pt-BR\">\n      <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Meu primeiro site no Kubernetes</title>\n        <style>\n          body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }\n          main { max-width: 760px; margin: 10vh auto; padding: 2rem; background: white; border-radius: 18px; box-shadow: 0 12px 40px #0002; }\n          code { background: #eef2f7; padding: .2rem .4rem; border-radius: 5px; }\n        </style>\n      </head>\n      <body>\n        <main>\n          <h1>Kubernetes operacional</h1>\n          <p>Esta página está em um Pod gerenciado por um Deployment.</p>\n          <p>O HTML veio de um ConfigMap, o acesso interno passa por um Service e o acesso externo passa pelo Ingress.</p>\n          <p>Teste concluído em <code>http://localhost:8080</code>.</p>\n        </main>\n      </body>\n    </html>\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  replicas: 2\n  revisionHistoryLimit: 5\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxUnavailable: 0\n      maxSurge: 1\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: homepage\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: homepage\n    spec:\n      automountServiceAccountToken: false\n      securityContext:\n        runAsNonRoot: true\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n        - name: nginx\n          image: nginxinc/nginx-unprivileged:stable-alpine\n          imagePullPolicy: IfNotPresent\n          ports:\n            - name: http\n              containerPort: 8080\n          volumeMounts:\n            - name: html\n              mountPath: /usr/share/nginx/html/index.html\n              subPath: index.html\n              readOnly: true\n            - name: tmp\n              mountPath: /tmp\n          securityContext:\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true\n            capabilities:\n              drop: [\"ALL\"]\n          resources:\n            requests:\n              cpu: 25m\n              memory: 32Mi\n            limits:\n              cpu: 200m\n              memory: 128Mi\n          readinessProbe:\n            httpGet:\n              path: /\n              port: http\n            initialDelaySeconds: 2\n            periodSeconds: 5\n          livenessProbe:\n            httpGet:\n              path: /\n              port: http\n            initialDelaySeconds: 10\n            periodSeconds: 10\n      volumes:\n        - name: html\n          configMap:\n            name: homepage-html\n        - name: tmp\n          emptyDir:\n            sizeLimit: 64Mi\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  selector:\n    app.kubernetes.io/name: homepage\n  ports:\n    - name: http\n      port: 80\n      targetPort: http\n  type: ClusterIP\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  ingressClassName: traefik\n  rules:\n    - http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: homepage\n                port:\n                  name: http\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/01-homepage\n./deploy.sh\ncurl http://localhost:8080\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get all,ingress,configmap -n homepage\nkubectl describe deployment homepage -n homepage\nkubectl get pods -n homepage -o wide\n"
+      },
+      {
+        "lang": "bash",
+        "code": "POD=$(kubectl get pods -n homepage -o jsonpath='{.items[0].metadata.name}')\nkubectl delete pod \"$POD\" -n homepage\nkubectl get pods -n homepage -w\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl diff -f manifests/all.yaml\nkubectl apply -f manifests/all.yaml\nkubectl rollout restart deployment/homepage -n homepage\nkubectl rollout status deployment/homepage -n homepage\n"
+      },
+      {
+        "lang": "bash",
+        "code": "./cleanup.sh\n"
+      }
+    ],
+    "content": "# 18. Laboratório 1 — Página estática\n\n## Objetivo\n\nPublicar uma página sem criar uma imagem própria. O HTML fica em ConfigMap; Nginx é executado em Deployment; Service fornece endereço interno; Ingress publica na porta 8080.\n\nArquitetura:\n\n```text\nNavegador → Traefik/Ingress → Service homepage → 2 Pods Nginx\n                                      ↑\n                               ConfigMap com HTML\n```\n\n## Manifest completo\n\n\n\n```yaml\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: homepage\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/audit: restricted\n    pod-security.kubernetes.io/warn: restricted\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: homepage-html\n  namespace: homepage\ndata:\n  index.html: |\n    <!doctype html>\n    <html lang=\"pt-BR\">\n      <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <title>Meu primeiro site no Kubernetes</title>\n        <style>\n          body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }\n          main { max-width: 760px; margin: 10vh auto; padding: 2rem; background: white; border-radius: 18px; box-shadow: 0 12px 40px #0002; }\n          code { background: #eef2f7; padding: .2rem .4rem; border-radius: 5px; }\n        </style>\n      </head>\n      <body>\n        <main>\n          <h1>Kubernetes operacional</h1>\n          <p>Esta página está em um Pod gerenciado por um Deployment.</p>\n          <p>O HTML veio de um ConfigMap, o acesso interno passa por um Service e o acesso externo passa pelo Ingress.</p>\n          <p>Teste concluído em <code>http://localhost:8080</code>.</p>\n        </main>\n      </body>\n    </html>\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  replicas: 2\n  revisionHistoryLimit: 5\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxUnavailable: 0\n      maxSurge: 1\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: homepage\n  template:\n    metadata:\n      labels:\n        app.kubernetes.io/name: homepage\n    spec:\n      automountServiceAccountToken: false\n      securityContext:\n        runAsNonRoot: true\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n        - name: nginx\n          image: nginxinc/nginx-unprivileged:stable-alpine\n          imagePullPolicy: IfNotPresent\n          ports:\n            - name: http\n              containerPort: 8080\n          volumeMounts:\n            - name: html\n              mountPath: /usr/share/nginx/html/index.html\n              subPath: index.html\n              readOnly: true\n            - name: tmp\n              mountPath: /tmp\n          securityContext:\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true\n            capabilities:\n              drop: [\"ALL\"]\n          resources:\n            requests:\n              cpu: 25m\n              memory: 32Mi\n            limits:\n              cpu: 200m\n              memory: 128Mi\n          readinessProbe:\n            httpGet:\n              path: /\n              port: http\n            initialDelaySeconds: 2\n            periodSeconds: 5\n          livenessProbe:\n            httpGet:\n              path: /\n              port: http\n            initialDelaySeconds: 10\n            periodSeconds: 10\n      volumes:\n        - name: html\n          configMap:\n            name: homepage-html\n        - name: tmp\n          emptyDir:\n            sizeLimit: 64Mi\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  selector:\n    app.kubernetes.io/name: homepage\n  ports:\n    - name: http\n      port: 80\n      targetPort: http\n  type: ClusterIP\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: homepage\n  namespace: homepage\nspec:\n  ingressClassName: traefik\n  rules:\n    - http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: homepage\n                port:\n                  name: http\n```\n\nO volume `emptyDir` montado em `/tmp` mantém o filesystem principal somente leitura e, ao mesmo tempo, oferece ao Nginx um local temporário gravável. Os dados desse volume são descartados quando o Pod é removido.\n\n## Aplicar\n\n```bash\ncd kubernetes-wsl-k3d-labs/01-homepage\n./deploy.sh\ncurl http://localhost:8080\n```\n\n## Observar\n\n```bash\nkubectl get all,ingress,configmap -n homepage\nkubectl describe deployment homepage -n homepage\nkubectl get pods -n homepage -o wide\n```\n\n## Testar autocorreção\n\n```bash\nPOD=$(kubectl get pods -n homepage -o jsonpath='{.items[0].metadata.name}')\nkubectl delete pod \"$POD\" -n homepage\nkubectl get pods -n homepage -w\n```\n\nO Deployment percebe que há apenas uma réplica e cria outra.\n\n## Atualizar a página\n\nEdite o ConfigMap no arquivo e execute:\n\n```bash\nkubectl diff -f manifests/all.yaml\nkubectl apply -f manifests/all.yaml\nkubectl rollout restart deployment/homepage -n homepage\nkubectl rollout status deployment/homepage -n homepage\n```\n\nO restart garante que os Pods remontem a configuração imediatamente.\n\n## Limpar\n\n```bash\n./cleanup.sh\n```\n\n",
+    "relatedLessons": [
+      "lesson-022"
+    ]
+  },
+  {
+    "id": "lesson-022",
+    "slug": "laboratrio-2-frontend-backend-e-sqlite",
+    "title": "Laboratório 2 — Frontend, backend e SQLite",
+    "summary": "## Objetivo",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-021"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get pvc,pv -n notes",
+      "kubectl get pods -n notes -o wide",
+      "kubectl delete pod -n notes -l app.kubernetes.io/name=notes-api",
+      "kubectl rollout status deployment/notes-api -n notes"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "Browser ─┬─ /       → frontend Service → frontend Pods\n         └─ /api    → backend Service  → backend Pod → PVC → notes.db\n"
+      },
+      {
+        "lang": "python",
+        "code": "from __future__ import annotations\n\nimport os\nimport sqlite3\nfrom contextlib import closing\nfrom pathlib import Path\n\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nDB_PATH = Path(os.getenv(\"DB_PATH\", \"/data/notes.db\"))\napp = FastAPI(title=\"Notes API\", version=\"1.0.0\")\n\n\nclass NoteCreate(BaseModel):\n    text: str = Field(min_length=1, max_length=500)\n\n\ndef connect() -> sqlite3.Connection:\n    DB_PATH.parent.mkdir(parents=True, exist_ok=True)\n    connection = sqlite3.connect(DB_PATH)\n    connection.row_factory = sqlite3.Row\n    return connection\n\n\ndef initialize() -> None:\n    with closing(connect()) as connection:\n        connection.execute(\n            \"CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL)\"\n        )\n        connection.commit()\n\n\n@app.on_event(\"startup\")\ndef startup() -> None:\n    initialize()\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/notes\")\ndef list_notes() -> list[dict[str, object]]:\n    with closing(connect()) as connection:\n        rows = connection.execute(\"SELECT id, text FROM notes ORDER BY id DESC\").fetchall()\n    return [dict(row) for row in rows]\n\n\n@app.post(\"/api/notes\", status_code=201)\ndef create_note(note: NoteCreate) -> dict[str, object]:\n    with closing(connect()) as connection:\n        cursor = connection.execute(\"INSERT INTO notes(text) VALUES (?)\", (note.text,))\n        connection.commit()\n        note_id = cursor.lastrowid\n    if note_id is None:\n        raise HTTPException(status_code=500, detail=\"Falha ao criar a nota\")\n    return {\"id\": note_id, \"text\": note.text}\n"
+      },
+      {
+        "lang": "dockerfile",
+        "code": "FROM python:3.13-slim\n\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\nRUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY --chown=app:app app.py .\nUSER 10001:10001\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/02-notes-sqlite\n./build-import-deploy.sh\n./test.sh\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get pvc,pv -n notes\nkubectl get pods -n notes -o wide\ncurl -X POST http://localhost:8080/api/notes \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"text\":\"Persistência funcionando\"}'\n\nkubectl delete pod -n notes -l app.kubernetes.io/name=notes-api\nkubectl rollout status deployment/notes-api -n notes\ncurl http://localhost:8080/api/notes\n"
+      }
+    ],
+    "content": "# 19. Laboratório 2 — Frontend, backend e SQLite\n\n## Objetivo\n\nEvoluir para duas imagens próprias:\n\n- frontend Nginx;\n- API FastAPI;\n- banco SQLite em PVC;\n- Ingress roteando `/api` para a API e `/` para o frontend.\n\n```text\nBrowser ─┬─ /       → frontend Service → frontend Pods\n         └─ /api    → backend Service  → backend Pod → PVC → notes.db\n```\n\n## Por que uma única réplica de backend\n\nSQLite usa arquivo local. O exemplo define `replicas: 1` e estratégia `Recreate`. O PVC usa `ReadWriteOnce`. Escalar cegamente o backend poderia provocar concorrência ou montagem incompatível.\n\n## Código da API\n\n\n\n```python\nfrom __future__ import annotations\n\nimport os\nimport sqlite3\nfrom contextlib import closing\nfrom pathlib import Path\n\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nDB_PATH = Path(os.getenv(\"DB_PATH\", \"/data/notes.db\"))\napp = FastAPI(title=\"Notes API\", version=\"1.0.0\")\n\n\nclass NoteCreate(BaseModel):\n    text: str = Field(min_length=1, max_length=500)\n\n\ndef connect() -> sqlite3.Connection:\n    DB_PATH.parent.mkdir(parents=True, exist_ok=True)\n    connection = sqlite3.connect(DB_PATH)\n    connection.row_factory = sqlite3.Row\n    return connection\n\n\ndef initialize() -> None:\n    with closing(connect()) as connection:\n        connection.execute(\n            \"CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL)\"\n        )\n        connection.commit()\n\n\n@app.on_event(\"startup\")\ndef startup() -> None:\n    initialize()\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/notes\")\ndef list_notes() -> list[dict[str, object]]:\n    with closing(connect()) as connection:\n        rows = connection.execute(\"SELECT id, text FROM notes ORDER BY id DESC\").fetchall()\n    return [dict(row) for row in rows]\n\n\n@app.post(\"/api/notes\", status_code=201)\ndef create_note(note: NoteCreate) -> dict[str, object]:\n    with closing(connect()) as connection:\n        cursor = connection.execute(\"INSERT INTO notes(text) VALUES (?)\", (note.text,))\n        connection.commit()\n        note_id = cursor.lastrowid\n    if note_id is None:\n        raise HTTPException(status_code=500, detail=\"Falha ao criar a nota\")\n    return {\"id\": note_id, \"text\": note.text}\n```\n\n\n## Dockerfile da API\n\n\n\n```dockerfile\nFROM python:3.13-slim\n\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\nRUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY --chown=app:app app.py .\nUSER 10001:10001\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n```\n\n\n## Pontos importantes do manifesto\n\n- PVC `notes-data` solicita 1 GiB.\n- `fsGroup: 10001` ajuda o usuário não root a escrever no volume.\n- `DB_PATH=/data/notes.db` separa aplicação e dados.\n- probes consultam `/health`.\n- Service usa `targetPort: http`, referenciando porta nomeada.\n\nO manifesto completo está em `02-notes-sqlite/manifests/all.yaml`.\n\n## Construir, importar e publicar\n\n```bash\ncd kubernetes-wsl-k3d-labs/02-notes-sqlite\n./build-import-deploy.sh\n./test.sh\n```\n\n`docker build` cria as imagens no daemon local. Como os nós K3d são contêineres separados, `k3d image import` coloca essas imagens no cluster.\n\n## Verificar persistência\n\n```bash\nkubectl get pvc,pv -n notes\nkubectl get pods -n notes -o wide\ncurl -X POST http://localhost:8080/api/notes \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"text\":\"Persistência funcionando\"}'\n\nkubectl delete pod -n notes -l app.kubernetes.io/name=notes-api\nkubectl rollout status deployment/notes-api -n notes\ncurl http://localhost:8080/api/notes\n```\n\nA nota deve permanecer porque o arquivo está no volume, não na camada efêmera do contêiner.\n\n## Limitação importante\n\nO `local-path` do K3s é adequado ao laboratório, mas o dado permanece vinculado ao ambiente local. Em um cluster multinó real, use CSI e política de armazenamento compatíveis com os objetivos de disponibilidade.\n\n",
+    "relatedLessons": [
+      "lesson-023"
+    ]
+  },
+  {
+    "id": "lesson-023",
+    "slug": "laboratrio-3-frontend-backend-e-postgresql",
+    "title": "Laboratório 3 — Frontend, backend e PostgreSQL",
+    "summary": "## Objetivo",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-022"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get pods,services,statefulsets,pvc,ingress -n products",
+      "kubectl logs statefulset/postgres -n products --tail=100",
+      "kubectl logs deployment/products-api -n products --tail=100",
+      "kubectl port-forward service/postgres 5432:5432 -n products",
+      "docker build -t lab/products-api:1.0.1 backend",
+      "k3d image import lab/products-api:1.0.1 --cluster lab-k8s",
+      "kubectl set image deployment/products-api api=lab/products-api:1.0.1 -n products",
+      "kubectl rollout status deployment/products-api -n products --timeout=300s",
+      "kubectl rollout history deployment/products-api -n products",
+      "kubectl rollout undo deployment/products-api -n products",
+      "kubectl rollout status deployment/products-api -n products"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "Browser → Ingress ─┬→ web Service → 2 frontends\n                   └→ API Service → 2 APIs → postgres Service → postgres-0 → PVC\n"
+      },
+      {
+        "lang": "python",
+        "code": "from __future__ import annotations\n\nimport os\nimport time\nfrom contextlib import contextmanager\n\nimport psycopg\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nDATABASE_URL = os.environ[\"DATABASE_URL\"]\napp = FastAPI(title=\"Products API\", version=\"1.0.0\")\n\n\nclass ProductCreate(BaseModel):\n    name: str = Field(min_length=1, max_length=120)\n    price: float = Field(gt=0)\n\n\n@contextmanager\ndef connection():\n    with psycopg.connect(DATABASE_URL) as conn:\n        yield conn\n\n\ndef initialize() -> None:\n    last_error: Exception | None = None\n    for _ in range(30):\n        try:\n            with connection() as conn:\n                conn.execute(\n                    \"\"\"CREATE TABLE IF NOT EXISTS products (\n                    id BIGSERIAL PRIMARY KEY,\n                    name VARCHAR(120) NOT NULL,\n                    price NUMERIC(12,2) NOT NULL CHECK (price > 0)\n                    )\"\"\"\n                )\n                conn.commit()\n            return\n        except Exception as exc:  # noqa: BLE001\n            last_error = exc\n            time.sleep(2)\n    raise RuntimeError(\"Banco indisponível\") from last_error\n\n\n@app.on_event(\"startup\")\ndef startup() -> None:\n    initialize()\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    with connection() as conn:\n        conn.execute(\"SELECT 1\").fetchone()\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/products\")\ndef list_products() -> list[dict[str, object]]:\n    with connection() as conn:\n        rows = conn.execute(\"SELECT id, name, price FROM products ORDER BY id DESC\").fetchall()\n    return [{\"id\": row[0], \"name\": row[1], \"price\": float(row[2])} for row in rows]\n\n\n@app.post(\"/api/products\", status_code=201)\ndef create_product(product: ProductCreate) -> dict[str, object]:\n    with connection() as conn:\n        row = conn.execute(\n            \"INSERT INTO products(name, price) VALUES (%s, %s) RETURNING id\",\n            (product.name, product.price),\n        ).fetchone()\n        conn.commit()\n    if row is None:\n        raise HTTPException(status_code=500, detail=\"Falha ao criar produto\")\n    return {\"id\": row[0], \"name\": product.name, \"price\": product.price}\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "stringData:\n  POSTGRES_DB: products\n  POSTGRES_USER: products_app\n  POSTGRES_PASSWORD: change-me-in-production\n  DATABASE_URL: postgresql://products_app:change-me-in-production@postgres:5432/products\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/03-products-postgres\n./build-import-deploy.sh\n./test.sh\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get pods,services,statefulsets,pvc,ingress -n products\nkubectl logs statefulset/postgres -n products --tail=100\nkubectl logs deployment/products-api -n products --tail=100\nkubectl port-forward service/postgres 5432:5432 -n products\n"
+      },
+      {
+        "lang": "bash",
+        "code": "docker build -t lab/products-api:1.0.1 backend\nk3d image import lab/products-api:1.0.1 --cluster lab-k8s\nkubectl set image deployment/products-api api=lab/products-api:1.0.1 -n products\nkubectl rollout status deployment/products-api -n products --timeout=300s\nkubectl rollout history deployment/products-api -n products\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl rollout undo deployment/products-api -n products\nkubectl rollout status deployment/products-api -n products\n"
+      }
+    ],
+    "content": "# 20. Laboratório 3 — Frontend, backend e PostgreSQL\n\n## Objetivo\n\nSeparar computação stateless do estado:\n\n- duas réplicas da API;\n- duas réplicas do frontend;\n- PostgreSQL em StatefulSet;\n- Secret com credenciais;\n- PVC criado por `volumeClaimTemplates`;\n- Service headless para o banco.\n\n```text\nBrowser → Ingress ─┬→ web Service → 2 frontends\n                   └→ API Service → 2 APIs → postgres Service → postgres-0 → PVC\n```\n\n## Código da API\n\n\n\n```python\nfrom __future__ import annotations\n\nimport os\nimport time\nfrom contextlib import contextmanager\n\nimport psycopg\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nDATABASE_URL = os.environ[\"DATABASE_URL\"]\napp = FastAPI(title=\"Products API\", version=\"1.0.0\")\n\n\nclass ProductCreate(BaseModel):\n    name: str = Field(min_length=1, max_length=120)\n    price: float = Field(gt=0)\n\n\n@contextmanager\ndef connection():\n    with psycopg.connect(DATABASE_URL) as conn:\n        yield conn\n\n\ndef initialize() -> None:\n    last_error: Exception | None = None\n    for _ in range(30):\n        try:\n            with connection() as conn:\n                conn.execute(\n                    \"\"\"CREATE TABLE IF NOT EXISTS products (\n                    id BIGSERIAL PRIMARY KEY,\n                    name VARCHAR(120) NOT NULL,\n                    price NUMERIC(12,2) NOT NULL CHECK (price > 0)\n                    )\"\"\"\n                )\n                conn.commit()\n            return\n        except Exception as exc:  # noqa: BLE001\n            last_error = exc\n            time.sleep(2)\n    raise RuntimeError(\"Banco indisponível\") from last_error\n\n\n@app.on_event(\"startup\")\ndef startup() -> None:\n    initialize()\n\n\n@app.get(\"/health\")\ndef health() -> dict[str, str]:\n    with connection() as conn:\n        conn.execute(\"SELECT 1\").fetchone()\n    return {\"status\": \"ok\"}\n\n\n@app.get(\"/api/products\")\ndef list_products() -> list[dict[str, object]]:\n    with connection() as conn:\n        rows = conn.execute(\"SELECT id, name, price FROM products ORDER BY id DESC\").fetchall()\n    return [{\"id\": row[0], \"name\": row[1], \"price\": float(row[2])} for row in rows]\n\n\n@app.post(\"/api/products\", status_code=201)\ndef create_product(product: ProductCreate) -> dict[str, object]:\n    with connection() as conn:\n        row = conn.execute(\n            \"INSERT INTO products(name, price) VALUES (%s, %s) RETURNING id\",\n            (product.name, product.price),\n        ).fetchone()\n        conn.commit()\n    if row is None:\n        raise HTTPException(status_code=500, detail=\"Falha ao criar produto\")\n    return {\"id\": row[0], \"name\": product.name, \"price\": product.price}\n```\n\n\n## Secret didático\n\n```yaml\nstringData:\n  POSTGRES_DB: products\n  POSTGRES_USER: products_app\n  POSTGRES_PASSWORD: change-me-in-production\n  DATABASE_URL: postgresql://products_app:change-me-in-production@postgres:5432/products\n```\n\nEm produção, não deixe senha no Git. Use um secret manager e rotação.\n\n## Por que StatefulSet\n\nO Pod do banco recebe identidade `postgres-0` e um PVC estável. Mesmo se o Pod for recriado, o controlador associa novamente o volume.\n\n## Executar\n\n```bash\ncd kubernetes-wsl-k3d-labs/03-products-postgres\n./build-import-deploy.sh\n./test.sh\n```\n\n## Diagnosticar cada camada\n\n```bash\nkubectl get pods,services,statefulsets,pvc,ingress -n products\nkubectl logs statefulset/postgres -n products --tail=100\nkubectl logs deployment/products-api -n products --tail=100\nkubectl port-forward service/postgres 5432:5432 -n products\n```\n\nO port-forward do banco é apenas para diagnóstico local e deve ser encerrado após o uso.\n\n## Testar atualização gradual\n\nCrie uma nova tag da API, importe e atualize:\n\n```bash\ndocker build -t lab/products-api:1.0.1 backend\nk3d image import lab/products-api:1.0.1 --cluster lab-k8s\nkubectl set image deployment/products-api api=lab/products-api:1.0.1 -n products\nkubectl rollout status deployment/products-api -n products --timeout=300s\nkubectl rollout history deployment/products-api -n products\n```\n\n## Rollback\n\n```bash\nkubectl rollout undo deployment/products-api -n products\nkubectl rollout status deployment/products-api -n products\n```\n\n## PostgreSQL ou MySQL\n\nO arquivo `mysql-variant.yaml` demonstra a troca do banco, mas o backend também precisa de driver e sintaxe de conexão MySQL. Kubernetes não elimina diferenças entre bancos; ele apenas orquestra os componentes.\n\n## Produção\n\nPara banco crítico, avalie:\n\n- PostgreSQL gerenciado da nuvem;\n- operador PostgreSQL com replicação e backups;\n- anti-affinity, PDB e múltiplas zonas;\n- backup lógico e físico testado;\n- criptografia, TLS e rotação de credenciais;\n- objetivos RPO e RTO.\n\n",
+    "relatedLessons": [
+      "lesson-024"
+    ]
+  },
+  {
+    "id": "lesson-024",
+    "slug": "laboratrio-4-microservios",
+    "title": "Laboratório 4 — Microserviços",
+    "summary": "## Objetivo",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-023"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get all,pvc,ingress,pdb -n microshop",
+      "kubectl logs deployment/gateway -n microshop -f",
+      "kubectl logs deployment/orders -n microshop -f",
+      "kubectl exec deployment/orders -n microshop -- \\",
+      "kubectl scale deployment/catalog --replicas=0 -n microshop",
+      "kubectl scale deployment/catalog --replicas=2 -n microshop",
+      "kubectl rollout status deployment/catalog -n microshop"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "Browser\n  │\nIngress\n  ├── / → frontend\n  └── /api → gateway\n                 ├── catalog:8000 → catalog_db\n                 └── orders:8000  → orders_db\n                           └── consulta catalog:8000\n"
+      },
+      {
+        "lang": "python",
+        "code": "from __future__ import annotations\nimport os\nimport httpx\nfrom fastapi import FastAPI, Request, Response\n\nCATALOG=os.getenv('CATALOG_URL','http://catalog:8000')\nORDERS=os.getenv('ORDERS_URL','http://orders:8000')\napp=FastAPI(title='API Gateway',version='1.0.0')\n\n@app.get('/health')\ndef health(): return {'status':'ok'}\n\nasync def proxy(request:Request,target:str,path:str):\n    body=await request.body()\n    async with httpx.AsyncClient(timeout=10.0) as client:\n        r=await client.request(request.method,f'{target}/{path}',content=body,headers={'content-type':request.headers.get('content-type','application/json')})\n    return Response(content=r.content,status_code=r.status_code,media_type=r.headers.get('content-type','application/json'))\n\n@app.api_route('/api/catalog/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])\nasync def catalog_proxy(request:Request,path:str): return await proxy(request,CATALOG,path)\n@app.api_route('/api/orders/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])\nasync def orders_proxy(request:Request,path:str): return await proxy(request,ORDERS,path)\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "- name: CATALOG_URL\n  value: http://catalog:8000\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/04-microservices\n./build-import-deploy.sh\n./test.sh\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get all,pvc,ingress,pdb -n microshop\nkubectl logs deployment/gateway -n microshop -f\nkubectl logs deployment/orders -n microshop -f\nkubectl exec deployment/orders -n microshop -- \\\n  python -c 'import urllib.request; print(urllib.request.urlopen(\"http://catalog:8000/health\").read())'\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl scale deployment/catalog --replicas=0 -n microshop\ncurl -i -X POST http://localhost:8080/api/orders/orders \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"product_id\":1,\"quantity\":1}'\nkubectl scale deployment/catalog --replicas=2 -n microshop\nkubectl rollout status deployment/catalog -n microshop\n"
+      }
+    ],
+    "content": "# 21. Laboratório 4 — Microserviços\n\n## Objetivo\n\nDemonstrar componentes independentes e comunicação por Services:\n\n- frontend;\n- API Gateway;\n- serviço de catálogo;\n- serviço de pedidos;\n- duas bases lógicas PostgreSQL;\n- pedido consultando catálogo por DNS interno.\n\n```text\nBrowser\n  │\nIngress\n  ├── / → frontend\n  └── /api → gateway\n                 ├── catalog:8000 → catalog_db\n                 └── orders:8000  → orders_db\n                           └── consulta catalog:8000\n```\n\n## O que torna isto microserviços\n\nCada serviço possui responsabilidade, imagem, Deployment e Service próprios. Eles podem ser versionados e escalados independentemente. O exemplo ainda compartilha uma instância PostgreSQL por economia; em produção, cada domínio deve ter governança clara de dados e evitar acoplamento por tabelas compartilhadas.\n\n## API Gateway\n\n\n\n```python\nfrom __future__ import annotations\nimport os\nimport httpx\nfrom fastapi import FastAPI, Request, Response\n\nCATALOG=os.getenv('CATALOG_URL','http://catalog:8000')\nORDERS=os.getenv('ORDERS_URL','http://orders:8000')\napp=FastAPI(title='API Gateway',version='1.0.0')\n\n@app.get('/health')\ndef health(): return {'status':'ok'}\n\nasync def proxy(request:Request,target:str,path:str):\n    body=await request.body()\n    async with httpx.AsyncClient(timeout=10.0) as client:\n        r=await client.request(request.method,f'{target}/{path}',content=body,headers={'content-type':request.headers.get('content-type','application/json')})\n    return Response(content=r.content,status_code=r.status_code,media_type=r.headers.get('content-type','application/json'))\n\n@app.api_route('/api/catalog/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])\nasync def catalog_proxy(request:Request,path:str): return await proxy(request,CATALOG,path)\n@app.api_route('/api/orders/{path:path}',methods=['GET','POST','PUT','PATCH','DELETE'])\nasync def orders_proxy(request:Request,path:str): return await proxy(request,ORDERS,path)\n```\n\n\n## Comunicação entre serviços\n\nO serviço de pedidos recebe:\n\n```yaml\n- name: CATALOG_URL\n  value: http://catalog:8000\n```\n\n`catalog` é o nome do Service. O CoreDNS resolve o endereço. Nenhum IP de Pod aparece no código.\n\n## Executar\n\n```bash\ncd kubernetes-wsl-k3d-labs/04-microservices\n./build-import-deploy.sh\n./test.sh\n```\n\n## Observar dependências\n\n```bash\nkubectl get all,pvc,ingress,pdb -n microshop\nkubectl logs deployment/gateway -n microshop -f\nkubectl logs deployment/orders -n microshop -f\nkubectl exec deployment/orders -n microshop -- \\\n  python -c 'import urllib.request; print(urllib.request.urlopen(\"http://catalog:8000/health\").read())'\n```\n\n## Simular falha do catálogo\n\n```bash\nkubectl scale deployment/catalog --replicas=0 -n microshop\ncurl -i -X POST http://localhost:8080/api/orders/orders \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"product_id\":1,\"quantity\":1}'\nkubectl scale deployment/catalog --replicas=2 -n microshop\nkubectl rollout status deployment/catalog -n microshop\n```\n\nO serviço de pedidos deve responder falha controlada quando o catálogo estiver indisponível. Em sistemas reais, implemente timeout, retry com backoff, circuit breaker, idempotência e observabilidade distribuída.\n\n## Evoluções profissionais\n\n- broker de mensagens para eventos assíncronos;\n- tracing distribuído com OpenTelemetry;\n- mTLS e políticas com service mesh quando justificável;\n- bancos independentes;\n- contract tests;\n- versionamento de API;\n- filas de erro e reprocessamento;\n- SLO por serviço.\n\n",
+    "relatedLessons": [
+      "lesson-025"
+    ]
+  },
+  {
+    "id": "lesson-025",
+    "slug": "parte-iv-manifests-kustomize-e-helm",
+    "title": "PARTE IV — MANIFESTS, KUSTOMIZE E HELM",
+    "summary": "",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-024"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# PARTE IV — MANIFESTS, KUSTOMIZE E HELM\n",
+    "relatedLessons": [
+      "lesson-026"
+    ]
+  },
+  {
+    "id": "lesson-026",
+    "slug": "trs-formas-de-organizar-artefatos",
+    "title": "Três formas de organizar artefatos",
+    "summary": "## Manifests puros",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-025"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl diff -f manifests/",
+      "kubectl apply -f manifests/",
+      "kubectl kustomize overlays/dev",
+      "kubectl diff -k overlays/dev",
+      "kubectl apply -k overlays/dev",
+      "helm lint chart/",
+      "helm template minha-release chart/ -f values-dev.yaml",
+      "helm upgrade --install minha-release chart/ --wait --atomic"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl diff -f manifests/\nkubectl apply -f manifests/\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl kustomize overlays/dev\nkubectl diff -k overlays/dev\nkubectl apply -k overlays/dev\n"
+      },
+      {
+        "lang": "bash",
+        "code": "helm lint chart/\nhelm template minha-release chart/ -f values-dev.yaml\nhelm upgrade --install minha-release chart/ --wait --atomic\n"
+      }
+    ],
+    "content": "# 22. Três formas de organizar artefatos\n\n## Manifests puros\n\nSão arquivos YAML aplicados diretamente. São transparentes e excelentes para começar. A duplicação aumenta quando existem vários ambientes.\n\n```bash\nkubectl diff -f manifests/\nkubectl apply -f manifests/\n```\n\n## Kustomize\n\nMantém uma base YAML válida e aplica patches por ambiente, sem linguagem de templates. É integrado ao kubectl.\n\n```bash\nkubectl kustomize overlays/dev\nkubectl diff -k overlays/dev\nkubectl apply -k overlays/dev\n```\n\n## Helm\n\nEmpacota templates parametrizados em um Chart e gerencia releases, histórico, upgrade e rollback.\n\n```bash\nhelm lint chart/\nhelm template minha-release chart/ -f values-dev.yaml\nhelm upgrade --install minha-release chart/ --wait --atomic\n```\n\n## Comparação\n\n| Critério | Manifests | Kustomize | Helm |\n|---|---|---|---|\n| Curva inicial | baixa | média | média/alta |\n| Template | não | patches e composição | Go templates |\n| Histórico de release | não | não | sim |\n| Reuso entre ambientes | duplicação | overlays | values |\n| Distribuição como pacote | limitada | repositório Git | Chart/OCI |\n| Debug | direto | renderização simples | exige entender template |\n| Uso ideal | app pequena | ambientes semelhantes | produto parametrizável |\n\nÉ possível usar Helm para empacotar e Kustomize em outra etapa, mas essa combinação aumenta complexidade. Escolha uma fonte de verdade clara.\n\n",
+    "relatedLessons": [
+      "lesson-027"
+    ]
+  },
+  {
+    "id": "lesson-027",
+    "slug": "kustomize-na-prtica",
+    "title": "Kustomize na prática",
+    "summary": "Estrutura:",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-026"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl kustomize overlays/prod > /tmp/prod-rendered.yaml",
+      "kubectl diff -k overlays/prod",
+      "kubectl apply -k overlays/prod",
+      "kubectl rollout status deployment/homepage -n kustom-homepage-prod"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "05-kustomize/\n├── base/\n│   ├── configmap.yaml\n│   ├── deployment.yaml\n│   ├── service.yaml\n│   ├── ingress.yaml\n│   └── kustomization.yaml\n└── overlays/\n    ├── dev/\n    │   ├── namespace.yaml\n    │   └── kustomization.yaml\n    └── prod/\n        ├── namespace.yaml\n        └── kustomization.yaml\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - configmap.yaml\n  - deployment.yaml\n  - service.yaml\n  - ingress.yaml\nlabels:\n  - pairs:\n      app.kubernetes.io/managed-by: kustomize\n    includeSelectors: false\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nnamespace: kustom-homepage-prod\nresources:\n  - namespace.yaml\n  - ../../base\npatches:\n  - target: {kind: Deployment, name: homepage}\n    patch: |-\n      - op: replace\n        path: /spec/replicas\n        value: 3\n      - op: add\n        path: /spec/strategy\n        value:\n          type: RollingUpdate\n          rollingUpdate: {maxUnavailable: 0, maxSurge: 1}\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/05-kustomize\nkubectl kustomize overlays/prod > /tmp/prod-rendered.yaml\nless /tmp/prod-rendered.yaml\nkubectl diff -k overlays/prod\nkubectl apply -k overlays/prod\nkubectl rollout status deployment/homepage -n kustom-homepage-prod\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "configMapGenerator:\n  - name: app-config\n    files: [app.properties]\nsecretGenerator:\n  - name: app-secret\n    envs: [secret.env]\ngeneratorOptions:\n  disableNameSuffixHash: false\n"
+      }
+    ],
+    "content": "# 23. Kustomize na prática\n\nEstrutura:\n\n```text\n05-kustomize/\n├── base/\n│   ├── configmap.yaml\n│   ├── deployment.yaml\n│   ├── service.yaml\n│   ├── ingress.yaml\n│   └── kustomization.yaml\n└── overlays/\n    ├── dev/\n    │   ├── namespace.yaml\n    │   └── kustomization.yaml\n    └── prod/\n        ├── namespace.yaml\n        └── kustomization.yaml\n```\n\nA **base** contém os recursos comuns, sem fixar namespace:\n\n```yaml\napiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - configmap.yaml\n  - deployment.yaml\n  - service.yaml\n  - ingress.yaml\nlabels:\n  - pairs:\n      app.kubernetes.io/managed-by: kustomize\n    includeSelectors: false\n```\n\nO overlay de produção cria seu próprio namespace, reutiliza a base e altera somente o necessário:\n\n```yaml\napiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nnamespace: kustom-homepage-prod\nresources:\n  - namespace.yaml\n  - ../../base\npatches:\n  - target: {kind: Deployment, name: homepage}\n    patch: |-\n      - op: replace\n        path: /spec/replicas\n        value: 3\n      - op: add\n        path: /spec/strategy\n        value:\n          type: RollingUpdate\n          rollingUpdate: {maxUnavailable: 0, maxSurge: 1}\n```\n\nO arquivo `overlays/prod/namespace.yaml` declara `kustom-homepage-prod` e pode incluir os rótulos de Pod Security. O overlay de desenvolvimento usa `kustom-homepage-dev`. Separar ambientes por namespace evita colisões e permite quotas, RBAC e políticas independentes.\n\n## Fluxo seguro\n\n```bash\ncd kubernetes-wsl-k3d-labs/05-kustomize\nkubectl kustomize overlays/prod > /tmp/prod-rendered.yaml\nless /tmp/prod-rendered.yaml\nkubectl diff -k overlays/prod\nkubectl apply -k overlays/prod\nkubectl rollout status deployment/homepage -n kustom-homepage-prod\n```\n\nSempre renderize e revise. Um patch pode atingir recurso errado se nomes e targets forem genéricos.\n\n## Generators\n\nKustomize pode gerar ConfigMaps e Secrets. Ele adiciona hash ao nome para disparar atualização:\n\n```yaml\nconfigMapGenerator:\n  - name: app-config\n    files: [app.properties]\nsecretGenerator:\n  - name: app-secret\n    envs: [secret.env]\ngeneratorOptions:\n  disableNameSuffixHash: false\n```\n\nNão comite `secret.env` real.\n\n",
+    "relatedLessons": [
+      "lesson-028"
+    ]
+  },
+  {
+    "id": "lesson-028",
+    "slug": "helm-na-prtica",
+    "title": "Helm na prática",
+    "summary": "Estrutura:",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-027"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "helm lint products",
+      "helm template products products -n products-helm -f products/values-dev.yaml",
+      "helm upgrade --install products products \\",
+      "helm list -A",
+      "helm status products -n products-helm",
+      "helm history products -n products-helm",
+      "helm rollback products 1 -n products-helm --wait",
+      "helm get values products -n products-helm",
+      "helm get manifest products -n products-helm",
+      "helm upgrade products products -n products-helm \\"
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "products/\n├── Chart.yaml\n├── values.yaml\n├── values-dev.yaml\n└── templates/\n    ├── _helpers.tpl\n    ├── api.yaml\n    ├── web.yaml\n    ├── postgres.yaml\n    ├── secret.yaml\n    ├── ingress.yaml\n    └── NOTES.txt\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "apiVersion: v2\nname: products\nversion: 0.1.0\nappVersion: \"1.0.0\"\ndescription: Aplicação didática com frontend, API e PostgreSQL\nhome: https://example.invalid/products\nmaintainers:\n  - name: Equipe de Plataforma\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "replicaCount:\n  api: 2\n  web: 2\nimages:\n  api:\n    repository: lab/products-api\n    tag: 1.0.0\n    pullPolicy: IfNotPresent\n  web:\n    repository: lab/products-web\n    tag: 1.0.0\n    pullPolicy: IfNotPresent\n  postgres:\n    repository: postgres\n    tag: 17-alpine\n    pullPolicy: IfNotPresent\ndatabase:\n  name: products\n  user: products_app\n  password: change-me-in-production\n  storage: 2Gi\nservice:\n  apiPort: 80\n  webPort: 80\ningress:\n  enabled: true\n  className: traefik\n  host: \"\"\nresources:\n  api:\n    requests: {cpu: 50m, memory: 96Mi}\n    limits: {cpu: 500m, memory: 384Mi}\n  web:\n    requests: {cpu: 25m, memory: 32Mi}\n    limits: {cpu: 200m, memory: 128Mi}\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "image: \"{{ .Values.images.api.repository }}:{{ .Values.images.api.tag }}\"\nreplicas: {{ .Values.replicaCount.api }}\n"
+      },
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/06-helm\nhelm lint products\nhelm template products products -n products-helm -f products/values-dev.yaml\nhelm upgrade --install products products \\\n  --namespace products-helm \\\n  --create-namespace \\\n  -f products/values-dev.yaml \\\n  --wait --atomic --timeout 5m\n"
+      },
+      {
+        "lang": "bash",
+        "code": "helm list -A\nhelm status products -n products-helm\nhelm history products -n products-helm\nhelm rollback products 1 -n products-helm --wait\nhelm get values products -n products-helm\nhelm get manifest products -n products-helm\n"
+      },
+      {
+        "lang": "bash",
+        "code": "helm upgrade products products -n products-helm \\\n  --reuse-values \\\n  --set images.api.tag=1.0.1 \\\n  --wait --atomic\n"
+      }
+    ],
+    "content": "# 24. Helm na prática\n\nEstrutura:\n\n```text\nproducts/\n├── Chart.yaml\n├── values.yaml\n├── values-dev.yaml\n└── templates/\n    ├── _helpers.tpl\n    ├── api.yaml\n    ├── web.yaml\n    ├── postgres.yaml\n    ├── secret.yaml\n    ├── ingress.yaml\n    └── NOTES.txt\n```\n\n## Chart.yaml\n\n\n\n```yaml\napiVersion: v2\nname: products\nversion: 0.1.0\nappVersion: \"1.0.0\"\ndescription: Aplicação didática com frontend, API e PostgreSQL\nhome: https://example.invalid/products\nmaintainers:\n  - name: Equipe de Plataforma\n```\n\n\n## values.yaml\n\n\n\n```yaml\nreplicaCount:\n  api: 2\n  web: 2\nimages:\n  api:\n    repository: lab/products-api\n    tag: 1.0.0\n    pullPolicy: IfNotPresent\n  web:\n    repository: lab/products-web\n    tag: 1.0.0\n    pullPolicy: IfNotPresent\n  postgres:\n    repository: postgres\n    tag: 17-alpine\n    pullPolicy: IfNotPresent\ndatabase:\n  name: products\n  user: products_app\n  password: change-me-in-production\n  storage: 2Gi\nservice:\n  apiPort: 80\n  webPort: 80\ningress:\n  enabled: true\n  className: traefik\n  host: \"\"\nresources:\n  api:\n    requests: {cpu: 50m, memory: 96Mi}\n    limits: {cpu: 500m, memory: 384Mi}\n  web:\n    requests: {cpu: 25m, memory: 32Mi}\n    limits: {cpu: 200m, memory: 128Mi}\n```\n\n\n## Template e valores\n\nUm template usa `.Values`:\n\n```yaml\nimage: \"{{ .Values.images.api.repository }}:{{ .Values.images.api.tag }}\"\nreplicas: {{ .Values.replicaCount.api }}\n```\n\n`helm template` transforma templates em YAML Kubernetes. O cluster nunca recebe as expressões Go; recebe o resultado renderizado.\n\n## Comandos fundamentais\n\n```bash\ncd kubernetes-wsl-k3d-labs/06-helm\nhelm lint products\nhelm template products products -n products-helm -f products/values-dev.yaml\nhelm upgrade --install products products \\\n  --namespace products-helm \\\n  --create-namespace \\\n  -f products/values-dev.yaml \\\n  --wait --atomic --timeout 5m\n```\n\n- `upgrade --install`: instala se não existir, atualiza se existir.\n- `--wait`: aguarda recursos ficarem prontos.\n- `--atomic`: reverte automaticamente se a operação falhar.\n- `--timeout`: limita espera.\n\n## Histórico e rollback\n\n```bash\nhelm list -A\nhelm status products -n products-helm\nhelm history products -n products-helm\nhelm rollback products 1 -n products-helm --wait\nhelm get values products -n products-helm\nhelm get manifest products -n products-helm\n```\n\n## Atualização de imagem\n\n```bash\nhelm upgrade products products -n products-helm \\\n  --reuse-values \\\n  --set images.api.tag=1.0.1 \\\n  --wait --atomic\n```\n\nPara produção, prefira arquivo values versionado ou automação que registre exatamente os parâmetros. Uso indiscriminado de `--reuse-values` pode perpetuar configurações antigas.\n\n## Dependências\n\nCharts podem depender de outros Charts, mas não transforme um Chart em instalação monolítica de toda a empresa. Defina limites de responsabilidade e ciclo de vida.\n\n## Segurança de values\n\n`values.yaml` não é cofre. Senhas podem aparecer no histórico da release. Use referências a Secrets externos ou integração com secret manager.\n\n",
+    "relatedLessons": [
+      "lesson-029"
+    ]
+  },
+  {
+    "id": "lesson-029",
+    "slug": "parte-v-sre-devops-e-devsecops",
+    "title": "PARTE V — SRE, DEVOPS E DEVSECOPS",
+    "summary": "",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-028"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# PARTE V — SRE, DEVOPS E DEVSECOPS\n",
+    "relatedLessons": [
+      "lesson-030"
+    ]
+  },
+  {
+    "id": "lesson-030",
+    "slug": "estrutura-de-repositrio-profissional",
+    "title": "Estrutura de repositório profissional",
+    "summary": "Exemplo monorepo:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-029"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "repo/\n├── apps/\n│   ├── frontend/\n│   ├── api/\n│   └── workers/\n├── deploy/\n│   ├── helm/\n│   └── kustomize/\n├── docs/\n├── scripts/\n├── tests/\n├── .github/workflows/\n├── CODEOWNERS\n├── SECURITY.md\n├── Makefile\n└── README.md\n"
+      },
+      {
+        "lang": "text",
+        "code": "ghcr.io/org/api:1.4.2\nghcr.io/org/api:sha-a1b2c3d\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "image: ghcr.io/org/api@sha256:...\n"
+      }
+    ],
+    "content": "# 25. Estrutura de repositório profissional\n\nExemplo monorepo:\n\n```text\nrepo/\n├── apps/\n│   ├── frontend/\n│   ├── api/\n│   └── workers/\n├── deploy/\n│   ├── helm/\n│   └── kustomize/\n├── docs/\n├── scripts/\n├── tests/\n├── .github/workflows/\n├── CODEOWNERS\n├── SECURITY.md\n├── Makefile\n└── README.md\n```\n\nBoas práticas:\n\n- branch principal protegida;\n- pull request obrigatório;\n- revisão por CODEOWNERS;\n- CI obrigatória;\n- commits ou tags associados à imagem;\n- manifests e código versionados juntos ou com vínculo explícito;\n- changelog e release notes;\n- ambientes separados;\n- nenhum segredo no repositório.\n\n## Tags de imagem\n\nNão implante apenas `latest`. Use tag semântica e digest:\n\n```text\nghcr.io/org/api:1.4.2\nghcr.io/org/api:sha-a1b2c3d\n```\n\nPara máxima imutabilidade:\n\n```yaml\nimage: ghcr.io/org/api@sha256:...\n```\n\n",
+    "relatedLessons": [
+      "lesson-031"
+    ]
+  },
+  {
+    "id": "lesson-031",
+    "slug": "ci-com-github-actions",
+    "title": "CI com GitHub Actions",
+    "summary": "CI valida cada alteração antes do merge.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-030"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl kustomize 05-kustomize/overlays/dev >/tmp/dev.yaml",
+      "kubectl kustomize 05-kustomize/overlays/prod >/tmp/prod.yaml"
+    ],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "name: CI\non:\n  pull_request:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-python@v6\n        with: {python-version: '3.13'}\n      - name: Validate Python syntax\n        run: find . -name app.py -print0 | xargs -0 -n1 python -m py_compile\n      - name: Validate Helm chart\n        run: helm lint 06-helm/products\n      - name: Render Kustomize overlays\n        run: |\n          kubectl kustomize 05-kustomize/overlays/dev >/tmp/dev.yaml\n          kubectl kustomize 05-kustomize/overlays/prod >/tmp/prod.yaml\n"
+      }
+    ],
+    "content": "# 26. CI com GitHub Actions\n\nCI valida cada alteração antes do merge.\n\nEtapas recomendadas:\n\n1. checkout;\n2. instalação de linguagem;\n3. lint e testes unitários;\n4. análise de dependências;\n5. CodeQL/SAST;\n6. lint de Dockerfile e IaC;\n7. `helm lint` e renderização;\n8. validação de Kustomize;\n9. build de imagem;\n10. scanner de vulnerabilidade;\n11. SBOM e proveniência;\n12. testes de integração.\n\nWorkflow básico do pacote:\n\n\n\n```yaml\nname: CI\non:\n  pull_request:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-python@v6\n        with: {python-version: '3.13'}\n      - name: Validate Python syntax\n        run: find . -name app.py -print0 | xargs -0 -n1 python -m py_compile\n      - name: Validate Helm chart\n        run: helm lint 06-helm/products\n      - name: Render Kustomize overlays\n        run: |\n          kubectl kustomize 05-kustomize/overlays/dev >/tmp/dev.yaml\n          kubectl kustomize 05-kustomize/overlays/prod >/tmp/prod.yaml\n```\n\n\n## Segurança do workflow\n\n- defina `permissions` mínimas;\n- fixe actions em versões e, em ambientes rigorosos, em SHA de commit revisado;\n- evite executar código não confiável com segredos;\n- tenha cuidado com `pull_request_target`;\n- use environments e aprovação para produção;\n- prefira OIDC a credenciais estáticas de nuvem;\n- proteja runners self-hosted e não os reutilize indiscriminadamente para código de forks.\n\n",
+    "relatedLessons": [
+      "lesson-032"
+    ]
+  },
+  {
+    "id": "lesson-032",
+    "slug": "codeql",
+    "title": "CodeQL",
+    "summary": "O nome correto é **CodeQL**. Ele constrói uma representação do código e executa consultas para identificar vulnerabilidades e erros. Resultados aparecem como alertas de code scanning.",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-031"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "name: CodeQL\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n  schedule:\n    - cron: '20 3 * * 1'\npermissions:\n  security-events: write\n  packages: read\n  actions: read\n  contents: read\njobs:\n  analyze:\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        language: [python, javascript-typescript]\n    steps:\n      - uses: actions/checkout@v6\n      - uses: github/codeql-action/init@v4\n        with:\n          languages: ${{ matrix.language }}\n          queries: security-extended\n      - uses: github/codeql-action/analyze@v4\n"
+      }
+    ],
+    "content": "# 27. CodeQL\n\nO nome correto é **CodeQL**. Ele constrói uma representação do código e executa consultas para identificar vulnerabilidades e erros. Resultados aparecem como alertas de code scanning.\n\nDisponibilidade depende do tipo de repositório e licenciamento: repositórios públicos têm suporte; repositórios privados de organização podem exigir GitHub Code Security.\n\nWorkflow:\n\n\n\n```yaml\nname: CodeQL\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n  schedule:\n    - cron: '20 3 * * 1'\npermissions:\n  security-events: write\n  packages: read\n  actions: read\n  contents: read\njobs:\n  analyze:\n    runs-on: ubuntu-latest\n    strategy:\n      fail-fast: false\n      matrix:\n        language: [python, javascript-typescript]\n    steps:\n      - uses: actions/checkout@v6\n      - uses: github/codeql-action/init@v4\n        with:\n          languages: ${{ matrix.language }}\n          queries: security-extended\n      - uses: github/codeql-action/analyze@v4\n```\n\n\n## Default setup ou advanced setup\n\n- **Default setup:** recomendado para começar; menos manutenção.\n- **Advanced setup:** workflow configurável para matrizes, caminhos, builds e query suites.\n\nO exemplo usa `security-extended`, que encontra mais padrões, mas pode produzir mais falsos positivos. Crie processo de triagem, prazo por severidade e registro de risco quando um alerta não for corrigido imediatamente.\n\nCodeQL não substitui:\n\n- revisão humana;\n- testes de segurança dinâmica;\n- análise de dependências;\n- scanner de imagens;\n- threat modeling;\n- teste de autorização e lógica de negócio.\n\n",
+    "relatedLessons": [
+      "lesson-033"
+    ]
+  },
+  {
+    "id": "lesson-033",
+    "slug": "build-ghcr-sbom-e-provenincia",
+    "title": "Build, GHCR, SBOM e proveniência",
+    "summary": "O GitHub Container Registry usa endereços `ghcr.io/OWNER/IMAGE`.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-032"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl create secret docker-registry ghcr \\"
+    ],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "name: Build and publish images\non:\n  push:\n    tags: ['v*.*.*']\npermissions:\n  contents: read\n  packages: write\n  id-token: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - {name: products-api, context: 03-products-postgres/backend}\n          - {name: products-web, context: 03-products-postgres/frontend}\n    steps:\n      - uses: actions/checkout@v6\n      - uses: docker/setup-buildx-action@v3\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/metadata-action@v5\n        id: meta\n        with:\n          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}\n          tags: |\n            type=semver,pattern={{version}}\n            type=sha\n      - uses: docker/build-push-action@v6\n        with:\n          context: ${{ matrix.context }}\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n          provenance: true\n          sbom: true\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl create secret docker-registry ghcr \\\n  --docker-server=ghcr.io \\\n  --docker-username=SEU_USUARIO \\\n  --docker-password='TOKEN' \\\n  -n products\n"
+      },
+      {
+        "lang": "yaml",
+        "code": "imagePullSecrets:\n  - name: ghcr\n"
+      }
+    ],
+    "content": "# 28. Build, GHCR, SBOM e proveniência\n\nO GitHub Container Registry usa endereços `ghcr.io/OWNER/IMAGE`.\n\nWorkflow do pacote:\n\n\n\n```yaml\nname: Build and publish images\non:\n  push:\n    tags: ['v*.*.*']\npermissions:\n  contents: read\n  packages: write\n  id-token: write\njobs:\n  build:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - {name: products-api, context: 03-products-postgres/backend}\n          - {name: products-web, context: 03-products-postgres/frontend}\n    steps:\n      - uses: actions/checkout@v6\n      - uses: docker/setup-buildx-action@v3\n      - uses: docker/login-action@v3\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - uses: docker/metadata-action@v5\n        id: meta\n        with:\n          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}\n          tags: |\n            type=semver,pattern={{version}}\n            type=sha\n      - uses: docker/build-push-action@v6\n        with:\n          context: ${{ matrix.context }}\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n          provenance: true\n          sbom: true\n```\n\n\n## Explicação\n\n- matriz constrói API e frontend;\n- `GITHUB_TOKEN` publica no GHCR com `packages: write`;\n- metadata-action gera tags;\n- buildx produz imagem;\n- `sbom: true` gera inventário de componentes;\n- `provenance: true` registra informações de construção.\n\nDepois do push, configure visibilidade e acesso do pacote. O cluster privado precisa de `imagePullSecret` ou identidade integrada.\n\nExemplo de Secret de registry para laboratório:\n\n```bash\nkubectl create secret docker-registry ghcr \\\n  --docker-server=ghcr.io \\\n  --docker-username=SEU_USUARIO \\\n  --docker-password='TOKEN' \\\n  -n products\n```\n\nNo Pod:\n\n```yaml\nimagePullSecrets:\n  - name: ghcr\n```\n\nEm produção, evite token pessoal de longa duração; use integração da plataforma ou rotação automatizada.\n\n",
+    "relatedLessons": [
+      "lesson-034"
+    ]
+  },
+  {
+    "id": "lesson-034",
+    "slug": "cd-deploy-direto-gitops-e-nuvem",
+    "title": "CD: deploy direto, GitOps e nuvem",
+    "summary": "## Deploy direto",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-033"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "text",
+        "code": "pull request → CI → imagem candidata → ambiente efêmero\nmain         → staging automático\nrelease tag  → produção com aprovação\n"
+      }
+    ],
+    "content": "# 29. CD: deploy direto, GitOps e nuvem\n\n## Deploy direto\n\nO workflow acessa a API e executa Helm ou kubectl. É simples, mas o runner recebe poder sobre o cluster.\n\nO exemplo `deploy-helm.yaml` usa kubeconfig em Secret apenas como laboratório. Para produção:\n\n- GitHub Environment com aprovação;\n- conta de serviço dedicada e RBAC mínimo;\n- credencial curta via OIDC;\n- cluster privado acessado por runner controlado;\n- logs e auditoria;\n- bloqueio de deploy concorrente.\n\n## GitOps\n\nNo GitOps, o pipeline atualiza o repositório de configuração e um controlador, como Argo CD ou Flux, reconcilia o cluster. Vantagens:\n\n- cluster puxa mudanças em vez de aceitar acesso amplo externo;\n- histórico declarativo;\n- detecção de drift;\n- rollback por Git;\n- separação entre build e deploy.\n\n## OIDC com nuvem\n\nGitHub Actions pode obter token de curta duração do provedor em vez de armazenar chave estática. Configure relação de confiança restrita por organização, repositório, branch e environment.\n\n## Ambientes\n\nEstratégia típica:\n\n```text\npull request → CI → imagem candidata → ambiente efêmero\nmain         → staging automático\nrelease tag  → produção com aprovação\n```\n\nNunca promova reconstruindo código diferente. Promova o mesmo digest de imagem validado.\n\n",
+    "relatedLessons": [
+      "lesson-035"
+    ]
+  },
+  {
+    "id": "lesson-035",
+    "slug": "rollout-update-upgrade-e-rollback",
+    "title": "Rollout, update, upgrade e rollback",
+    "summary": "## RollingUpdate",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-034"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl set image deployment/api api=ghcr.io/org/api:1.4.2 -n production",
+      "kubectl rollout status deployment/api -n production --timeout=300s",
+      "kubectl rollout history deployment/api -n production",
+      "kubectl rollout undo deployment/api -n production",
+      "helm upgrade --install app chart/ --wait --atomic --timeout 5m",
+      "helm history app -n production",
+      "helm rollback app REVISAO -n production --wait"
+    ],
+    "examples": [
+      {
+        "lang": "yaml",
+        "code": "strategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxUnavailable: 0\n    maxSurge: 1\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl set image deployment/api api=ghcr.io/org/api:1.4.2 -n production\nkubectl rollout status deployment/api -n production --timeout=300s\nkubectl rollout history deployment/api -n production\nkubectl rollout undo deployment/api -n production\n"
+      },
+      {
+        "lang": "bash",
+        "code": "helm upgrade --install app chart/ --wait --atomic --timeout 5m\nhelm history app -n production\nhelm rollback app REVISAO -n production --wait\n"
+      }
+    ],
+    "content": "# 30. Rollout, update, upgrade e rollback\n\n## RollingUpdate\n\nDeployment substitui Pods gradualmente.\n\n```yaml\nstrategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxUnavailable: 0\n    maxSurge: 1\n```\n\nPara funcionar sem indisponibilidade:\n\n- mais de uma réplica;\n- readiness correta;\n- capacidade para o surge;\n- compatibilidade de banco entre versões;\n- encerramento gracioso.\n\n## Comandos\n\n```bash\nkubectl set image deployment/api api=ghcr.io/org/api:1.4.2 -n production\nkubectl rollout status deployment/api -n production --timeout=300s\nkubectl rollout history deployment/api -n production\nkubectl rollout undo deployment/api -n production\n```\n\n## Migração de banco\n\nUse estratégia expand/contract:\n\n1. adicione coluna/tabela compatível;\n2. implante código que aceita esquema antigo e novo;\n3. migre dados;\n4. remova dependência antiga;\n5. somente depois remova coluna antiga.\n\nRollback de aplicação não corrige migração destrutiva. Tenha backup e script reversível.\n\n## Blue/green\n\nMantenha `blue` e `green`; altere selector do Service ou rota do Ingress após testes. Custa mais recursos e exige controle de banco.\n\n## Canário\n\nEnvie pequena porcentagem de tráfego à nova versão e aumente conforme métricas. Kubernetes nativo gerencia réplicas, mas controle percentual avançado normalmente usa ingress, service mesh ou Argo Rollouts.\n\n## Helm\n\n```bash\nhelm upgrade --install app chart/ --wait --atomic --timeout 5m\nhelm history app -n production\nhelm rollback app REVISAO -n production --wait\n```\n\n`--atomic` reduz tempo de falha, mas não substitui observação e plano de reversão de dados.\n\n",
+    "relatedLessons": [
+      "lesson-036"
+    ]
+  },
+  {
+    "id": "lesson-036",
+    "slug": "atualizao-do-cluster",
+    "title": "Atualização do cluster",
+    "summary": "Separar atualização de aplicação de atualização do Kubernetes.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-035"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "k3d cluster create --config novo-cluster.yaml",
+      "kubectl --context k3d-novo apply -k overlays/dev",
+      "kubectl cordon NODE",
+      "kubectl drain NODE --ignore-daemonsets --delete-emptydir-data"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "k3d cluster create --config novo-cluster.yaml\nkubectl --context k3d-novo apply -k overlays/dev\n"
+      }
+    ],
+    "content": "# 31. Atualização do cluster\n\nSeparar atualização de aplicação de atualização do Kubernetes.\n\n## Laboratório K3d\n\nA forma mais segura é recriar:\n\n```bash\nk3d cluster create --config novo-cluster.yaml\nkubectl --context k3d-novo apply -k overlays/dev\n```\n\nComo o cluster é descartável, teste todos os artefatos e então exclua o antigo.\n\n## Produção\n\n1. consulte matriz de versões do provedor/distribuição;\n2. verifique APIs deprecadas;\n3. faça backup de datastore e workloads stateful;\n4. valide add-ons: CNI, CSI, Ingress, cert-manager, observabilidade;\n5. atualize uma versão minor por vez quando exigido;\n6. atualize control plane e depois workers conforme documentação;\n7. drene nós com cuidado:\n\n```bash\nkubectl cordon NODE\nkubectl drain NODE --ignore-daemonsets --delete-emptydir-data",
+    "relatedLessons": [
+      "lesson-037"
+    ]
+  },
+  {
+    "id": "lesson-037",
+    "slug": "atualizarreiniciar-n",
+    "title": "atualizar/reiniciar nó",
+    "summary": "```",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-036"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl uncordon NODE"
+    ],
+    "examples": [],
+    "content": "# atualizar/reiniciar nó\nkubectl uncordon NODE\n```\n\n`--delete-emptydir-data` apaga dados efêmeros. Confirme impacto.\n\n## APIs removidas\n\nAntes de upgrade, pesquise manifests com APIs antigas e renderize Charts. Ferramentas como Pluto ou kube-no-trouble podem ajudar, mas valide contra a documentação oficial da versão-alvo.\n\n",
+    "relatedLessons": [
+      "lesson-038"
+    ]
+  },
+  {
+    "id": "lesson-038",
+    "slug": "observabilidade",
+    "title": "Observabilidade",
+    "summary": "SRE precisa responder quatro perguntas:",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-037"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl get events -A --sort-by=.metadata.creationTimestamp",
+      "kubectl top nodes",
+      "kubectl top pods -A",
+      "kubectl get --raw='/readyz?verbose'"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl get events -A --sort-by=.metadata.creationTimestamp\nkubectl top nodes\nkubectl top pods -A\nkubectl get --raw='/readyz?verbose'\n"
+      }
+    ],
+    "content": "# 32. Observabilidade\n\nSRE precisa responder quatro perguntas:\n\n1. O serviço está disponível?\n2. Está rápido?\n3. Está correto?\n4. Está consumindo recursos de forma sustentável?\n\n## Métricas\n\n- CPU e memória de nós/Pods;\n- taxa de requisições;\n- erros;\n- latência por percentil;\n- saturação de filas e conexões;\n- métricas de negócio.\n\nStack comum: Prometheus e Grafana.\n\n## Logs\n\nAplicações devem escrever em stdout/stderr, em formato estruturado, sem segredos. Coletores como Fluent Bit ou Promtail enviam para Loki, Elasticsearch ou serviço de nuvem.\n\n## Traces\n\nOpenTelemetry permite acompanhar uma requisição entre gateway e microserviços. Propague correlation ID e contexto de trace.\n\n## Eventos e estado Kubernetes\n\n```bash\nkubectl get events -A --sort-by=.metadata.creationTimestamp\nkubectl top nodes\nkubectl top pods -A\nkubectl get --raw='/readyz?verbose'\n```\n\n## SLI, SLO e error budget\n\nExemplo:\n\n- SLI: proporção de requisições HTTP válidas abaixo de 500 ms.\n- SLO: 99,9% em 30 dias.\n- Error budget: 0,1% permitido para falhas/latência.\n\nUse o orçamento para equilibrar velocidade de mudança e confiabilidade.\n\n",
+    "relatedLessons": [
+      "lesson-039"
+    ]
+  },
+  {
+    "id": "lesson-039",
+    "slug": "backup-e-recuperao",
+    "title": "Backup e recuperação",
+    "summary": "Backup só é confiável quando a restauração é testada.",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-038"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "cd kubernetes-wsl-k3d-labs/08-security-operations\n./backup-postgres.sh\n"
+      },
+      {
+        "lang": "bash",
+        "code": "./restore-postgres-example.sh backups/arquivo.sql\n"
+      }
+    ],
+    "content": "# 33. Backup e recuperação\n\nBackup só é confiável quando a restauração é testada.\n\n## PostgreSQL lógico\n\nO pacote inclui `backup-postgres.sh`:\n\n```bash\ncd kubernetes-wsl-k3d-labs/08-security-operations\n./backup-postgres.sh\n```\n\nRestauração de exemplo:\n\n```bash\n./restore-postgres-example.sh backups/arquivo.sql\n```\n\n## O que deve ser protegido\n\n- bancos e volumes;\n- manifests e Charts no Git;\n- Secrets no cofre;\n- configuração de DNS, certificados e cloud;\n- datastore do cluster quando autogerenciado;\n- documentação e runbooks.\n\n## RPO e RTO\n\n- **RPO:** quanto dado pode ser perdido.\n- **RTO:** quanto tempo pode levar para recuperar.\n\nA frequência de backup deriva do RPO. A arquitetura e automação de restauração derivam do RTO.\n\n## Ferramentas\n\nVelero pode proteger recursos e integrar snapshots, mas suporte depende do provedor. Para bancos, combine backup consistente da aplicação com snapshot; não confie apenas em cópia bruta de volume em uso.\n\n",
+    "relatedLessons": [
+      "lesson-040"
+    ]
+  },
+  {
+    "id": "lesson-040",
+    "slug": "baseline-de-segurana-de-produo",
+    "title": "Baseline de segurança de produção",
+    "summary": "## Imagens",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-039"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 34. Baseline de segurança de produção\n\n## Imagens\n\n- base mínima e suportada;\n- usuário não root;\n- versões/digests fixos;\n- scanner de vulnerabilidades;\n- SBOM;\n- assinatura e verificação quando possível;\n- sem ferramentas de debug desnecessárias.\n\n## Pods\n\n- `runAsNonRoot`;\n- `allowPrivilegeEscalation: false`;\n- capabilities removidas;\n- seccomp RuntimeDefault;\n- filesystem somente leitura;\n- requests/limits;\n- token de ServiceAccount desabilitado quando não usado;\n- probes e encerramento gracioso.\n\n## Cluster\n\n- RBAC mínimo;\n- autenticação corporativa e MFA;\n- auditoria;\n- criptografia de Secrets em repouso;\n- políticas de rede;\n- Pod Security restricted;\n- segregação de namespaces;\n- atualização de componentes;\n- proteção da API e do kubeconfig;\n- backups.\n\n## Rede\n\nComece com deny-by-default e libere fluxos necessários. Atenção: a efetividade de NetworkPolicy depende do CNI.\n\n## Supply chain\n\n- branch protection;\n- dependabot;\n- CodeQL;\n- revisão de actions;\n- permissões mínimas do `GITHUB_TOKEN`;\n- OIDC;\n- artefatos imutáveis;\n- aprovação de produção;\n- registro de digest.\n\n## Segredos\n\n- nunca em imagem, Git, log ou argumento de processo;\n- rotação;\n- validade curta;\n- separação por ambiente;\n- acesso auditável;\n- revogação testada.\n\n",
+    "relatedLessons": [
+      "lesson-041"
+    ]
+  },
+  {
+    "id": "lesson-041",
+    "slug": "troubleshooting-sistemtico",
+    "title": "Troubleshooting sistemático",
+    "summary": "Não comece reiniciando tudo. Siga uma árvore de diagnóstico.",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-040"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl config current-context",
+      "kubectl get namespaces",
+      "kubectl get all,ingress,pvc -n NAMESPACE -o wide",
+      "kubectl get events -n NAMESPACE --sort-by=.metadata.creationTimestamp | tail -n 40",
+      "kubectl describe pod POD -n NAMESPACE",
+      "kubectl logs POD -n NAMESPACE --all-containers --tail=200",
+      "kubectl logs POD -n NAMESPACE --previous",
+      "kubectl get endpointslices -n NAMESPACE",
+      "kubectl describe service SERVICO -n NAMESPACE",
+      "kubectl describe ingress INGRESS -n NAMESPACE",
+      "kubectl describe pvc PVC -n NAMESPACE",
+      "kubectl get storageclass",
+      "kubectl describe pod POD -n NAMESPACE",
+      "kubectl top pod POD -n NAMESPACE",
+      "kubectl debug pod/POD -n NAMESPACE -it --image=busybox --target=CONTAINER"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "kubectl config current-context\nkubectl get namespaces\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get all,ingress,pvc -n NAMESPACE -o wide\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get events -n NAMESPACE --sort-by=.metadata.creationTimestamp | tail -n 40\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl describe pod POD -n NAMESPACE\nkubectl logs POD -n NAMESPACE --all-containers --tail=200\nkubectl logs POD -n NAMESPACE --previous\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl get endpointslices -n NAMESPACE\nkubectl describe service SERVICO -n NAMESPACE\nkubectl describe ingress INGRESS -n NAMESPACE\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl describe pvc PVC -n NAMESPACE\nkubectl get storageclass\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl describe pod POD -n NAMESPACE\nkubectl top pod POD -n NAMESPACE\n"
+      },
+      {
+        "lang": "bash",
+        "code": "kubectl debug pod/POD -n NAMESPACE -it --image=busybox --target=CONTAINER\n"
+      }
+    ],
+    "content": "# 35. Troubleshooting sistemático\n\nNão comece reiniciando tudo. Siga uma árvore de diagnóstico.\n\n## 1. Contexto e namespace\n\n```bash\nkubectl config current-context\nkubectl get namespaces\n```\n\n## 2. Estado geral\n\n```bash\nkubectl get all,ingress,pvc -n NAMESPACE -o wide\n```\n\n## 3. Eventos\n\n```bash\nkubectl get events -n NAMESPACE --sort-by=.metadata.creationTimestamp | tail -n 40\n```\n\n## 4. Pod\n\n```bash\nkubectl describe pod POD -n NAMESPACE\nkubectl logs POD -n NAMESPACE --all-containers --tail=200\nkubectl logs POD -n NAMESPACE --previous\n```\n\n## Estados comuns\n\n### Pending\n\nPossíveis causas: falta de recursos, PVC não provisionado, selector/affinity impossível, taint sem toleration.\n\n### ImagePullBackOff\n\nImagem inexistente, tag errada, registry privado ou credencial inválida.\n\n### CrashLoopBackOff\n\nProcesso termina repetidamente. Verifique logs atuais e `--previous`, comando, variável, permissão e dependências.\n\n### Running, mas não recebe tráfego\n\nVerifique readiness, selectors do Service, endpoints e Ingress:\n\n```bash\nkubectl get endpointslices -n NAMESPACE\nkubectl describe service SERVICO -n NAMESPACE\nkubectl describe ingress INGRESS -n NAMESPACE\n```\n\n### PVC Pending\n\nVerifique StorageClass, provisionador, access mode e eventos:\n\n```bash\nkubectl describe pvc PVC -n NAMESPACE\nkubectl get storageclass\n```\n\n### OOMKilled\n\n```bash\nkubectl describe pod POD -n NAMESPACE\nkubectl top pod POD -n NAMESPACE\n```\n\nAjuste aplicação e sizing; não apenas aumente limite sem entender consumo.\n\n## Debug temporário\n\n```bash\nkubectl debug pod/POD -n NAMESPACE -it --image=busybox --target=CONTAINER\n```\n\nDisponibilidade depende da versão e políticas. Remova artefatos de debug após uso.\n\n",
+    "relatedLessons": [
+      "lesson-042"
+    ]
+  },
+  {
+    "id": "lesson-042",
+    "slug": "runbook-de-implantao-segura",
+    "title": "Runbook de implantação segura",
+    "summary": "## Antes",
+    "level": "advanced",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-041"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "kubectl config current-context",
+      "kubectl diff -f manifests/"
+    ],
+    "examples": [],
+    "content": "# 36. Runbook de implantação segura\n\n## Antes\n\n- mudança aprovada;\n- imagem escaneada e assinada conforme política;\n- CI verde;\n- backup e rollback definidos;\n- migração de banco compatível;\n- capacidade disponível;\n- dashboard e alertas abertos;\n- comunicação preparada.\n\n## Durante\n\n```bash\nkubectl config current-context\nkubectl diff -f manifests/",
+    "relatedLessons": [
+      "lesson-043"
+    ]
+  },
+  {
+    "id": "lesson-043",
+    "slug": "ou-helm-diff-quando-plugin-aprovado",
+    "title": "ou helm diff, quando plugin aprovado",
+    "summary": "kubectl rollout status deployment/app -n production",
+    "level": "intermediate",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-042"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "helm upgrade --install app chart/ --wait --atomic --timeout 5m",
+      "kubectl rollout status deployment/app -n production"
+    ],
+    "examples": [],
+    "content": "# ou helm diff, quando plugin aprovado\nhelm upgrade --install app chart/ --wait --atomic --timeout 5m\nkubectl rollout status deployment/app -n production\n```\n\nObserve:\n\n- taxa de erro;\n- latência;\n- reinícios;\n- readiness;\n- CPU/memória;\n- métricas de negócio.\n\n## Critérios de rollback\n\nDefina antes: erro acima de X%, latência acima de Y, falha de health check, incompatibilidade funcional ou alerta crítico.\n\n## Depois\n\n- validar casos funcionais;\n- registrar versão e digest;\n- confirmar ausência de alertas;\n- fechar mudança;\n- documentar incidentes e desvios.\n\n",
+    "relatedLessons": [
+      "lesson-044"
+    ]
+  },
+  {
+    "id": "lesson-044",
+    "slug": "checklist-de-reinstalao-do-laboratrio",
+    "title": "Checklist de reinstalação do laboratório",
+    "summary": "1. Atualizar Windows e WSL.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-043"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [
+      "docker version",
+      "kubectl version --client",
+      "k3d version",
+      "helm version",
+      "kubectl get nodes -o wide",
+      "kubectl get pods -A"
+    ],
+    "examples": [
+      {
+        "lang": "bash",
+        "code": "{\n  date -Is\n  wsl.exe --version 2>/dev/null || true\n  docker version\n  kubectl version --client\n  k3d version\n  helm version\n  kubectl get nodes -o wide\n  kubectl get pods -A\n} | tee ambiente-$(date +%Y%m%d).txt\n"
+      }
+    ],
+    "content": "# 37. Checklist de reinstalação do laboratório\n\n1. Atualizar Windows e WSL.\n2. Confirmar WSL2 e Ubuntu 24.04.\n3. Configurar `.wslconfig`.\n4. Confirmar systemd.\n5. Instalar Docker Engine pelo repositório oficial.\n6. Adicionar usuário ao grupo docker e testar `hello-world`.\n7. Instalar kubectl e verificar checksum.\n8. Instalar K3d com versão fixa.\n9. Instalar Helm e registrar versão.\n10. Clonar ou extrair o pacote de laboratórios em `~/dev`.\n11. Revisar `k3d-cluster.yaml`.\n12. Criar cluster.\n13. Confirmar contexto `k3d-lab-k8s`.\n14. Aguardar nós Ready.\n15. Verificar pods de sistema, StorageClass e IngressClass.\n16. Executar laboratório homepage.\n17. Executar testes HTTP.\n18. Executar aplicações stateful.\n19. Testar persistência e rollback.\n20. Registrar versões e evidências.\n\nComando de inventário:\n\n```bash\n{\n  date -Is\n  wsl.exe --version 2>/dev/null || true\n  docker version\n  kubectl version --client\n  k3d version\n  helm version\n  kubectl get nodes -o wide\n  kubectl get pods -A\n} | tee ambiente-$(date +%Y%m%d).txt\n```\n\n",
+    "relatedLessons": [
+      "lesson-045"
+    ]
+  },
+  {
+    "id": "lesson-045",
+    "slug": "exerccios-para-consolidar-conhecimento",
+    "title": "Exercícios para consolidar conhecimento",
+    "summary": "## Nível 1",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-044"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 38. Exercícios para consolidar conhecimento\n\n## Nível 1\n\n- alterar título da homepage;\n- aumentar réplicas de 2 para 3;\n- excluir um Pod e explicar a recriação;\n- usar port-forward sem Ingress;\n- localizar logs e eventos.\n\n## Nível 2\n\n- criar namespace `homologacao`;\n- adicionar ConfigMap com `LOG_LEVEL`;\n- criar Secret sem salvá-lo no Git;\n- adicionar readiness e liveness diferentes;\n- limitar CPU e memória;\n- aplicar ResourceQuota.\n\n## Nível 3\n\n- criar overlay Kustomize para homologação;\n- adicionar values de produção ao Helm;\n- publicar imagens no GHCR;\n- habilitar CodeQL;\n- proteger environment de produção;\n- realizar rollback documentado.\n\n## Nível 4\n\n- adicionar NetworkPolicy funcional;\n- criar HPA e gerar carga;\n- instalar observabilidade;\n- definir SLI/SLO;\n- criar teste de restauração de banco;\n- migrar exposição para domínio e TLS;\n- implementar GitOps.\n\nVocê domina um tópico quando consegue prever o que ocorrerá antes de executar, diagnosticar quando o resultado diverge e explicar o risco de cada escolha.\n\n",
+    "relatedLessons": [
+      "lesson-046"
+    ]
+  },
+  {
+    "id": "lesson-046",
+    "slug": "glossrio-essencial",
+    "title": "Glossário essencial",
+    "summary": "- **API Server:** endpoint central da API Kubernetes.",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-045"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 39. Glossário essencial\n\n- **API Server:** endpoint central da API Kubernetes.\n- **Artifact:** arquivo produzido ou usado em build/deploy, como imagem, manifest, Chart e SBOM.\n- **CNI:** padrão/plugin de rede de contêineres.\n- **CSI:** padrão/plugin de armazenamento.\n- **Controller:** processo de reconciliação.\n- **CRD:** definição de novo tipo de recurso Kubernetes.\n- **Desired state:** estado declarado no spec.\n- **Drift:** diferença entre configuração desejada e estado real/alterado.\n- **GitOps:** reconciliação do cluster a partir de configuração versionada em Git.\n- **Image digest:** identificador imutável do conteúdo da imagem.\n- **Ingress Controller:** implementação que executa regras de Ingress.\n- **Kubeconfig:** arquivo de acesso a clusters.\n- **Node:** máquina do cluster.\n- **Operator:** controlador que automatiza ciclo de vida de aplicação complexa.\n- **Pod:** unidade de execução agendada.\n- **Reconciliation:** processo contínuo de aproximar real e desejado.\n- **Release:** instalação versionada gerenciada por Helm.\n- **RPO:** perda máxima de dados aceitável.\n- **RTO:** tempo máximo de recuperação.\n- **SLO:** objetivo mensurável de confiabilidade.\n- **Service:** endpoint estável e balanceamento para Pods.\n- **Stateful:** depende de estado persistente/identidade.\n- **Stateless:** instâncias substituíveis sem estado local necessário.\n\n",
+    "relatedLessons": [
+      "lesson-047"
+    ]
+  },
+  {
+    "id": "lesson-047",
+    "slug": "referncias-oficiais-para-atualizao-futura",
+    "title": "Referências oficiais para atualização futura",
+    "summary": "Consulte sempre as fontes oficiais antes de atualizar versões:",
+    "level": "beginner",
+    "estimatedMinutes": 5,
+    "prerequisites": [
+      "lesson-046"
+    ],
+    "objectives": [],
+    "concepts": [],
+    "commands": [],
+    "examples": [],
+    "content": "# 40. Referências oficiais para atualização futura\n\nConsulte sempre as fontes oficiais antes de atualizar versões:\n\n- Microsoft WSL — instalação, systemd e configuração avançada: `https://learn.microsoft.com/windows/wsl/`\n- Docker Engine no Ubuntu: `https://docs.docker.com/engine/install/ubuntu/`\n- Kubernetes — ferramentas e conceitos: `https://kubernetes.io/docs/`\n- kubectl: `https://kubernetes.io/docs/reference/kubectl/`\n- K3s: `https://docs.k3s.io/`\n- K3d: `https://k3d.io/`\n- Helm: `https://helm.sh/docs/`\n- Kustomize: `https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/`\n- GitHub Actions: `https://docs.github.com/actions`\n- CodeQL: `https://docs.github.com/code-security/code-scanning/`\n- GitHub Container Registry: `https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry`\n\n## Encerramento\n\nKubernetes não é apenas um conjunto de comandos. É um modelo operacional baseado em estado declarativo, automação, reconciliação, observabilidade e disciplina de mudança. O laboratório deste manual permite praticar esses princípios sem depender de uma nuvem, enquanto os capítulos de SRE/DevOps mostram como levar os mesmos artefatos a um ciclo de entrega controlado.\n\nO próximo passo natural é executar todos os laboratórios, alterar os artefatos e documentar os resultados. Depois, reproduza a solução em um cluster K3s de VMs reais, incorporando armazenamento, DNS, TLS, backups, monitoramento e políticas adequadas ao ambiente de produção.",
+    "relatedLessons": []
+  }
+]
