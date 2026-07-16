@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import labs from '../../data/labs.json';
 
-const base = import.meta.env.GH_PAGES_BASE || '/';
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title="Laboratórios" description="Laboratórios práticos de Kubernetes com WSL2, K3d e K3s. Baixe manifests, scripts e workflows.">

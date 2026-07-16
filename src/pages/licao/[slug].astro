@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const lesson = entry.data;
-const base = import.meta.env.GH_PAGES_BASE || '/';
+const base = import.meta.env.BASE_URL;
 
 const quizQuestions = [
   {

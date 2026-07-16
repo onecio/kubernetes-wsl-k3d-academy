@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kubernetes-wsl-k3d-academy.github.io/sitemap-index.xml
+Sitemap: https://onecio.github.io/kubernetes-wsl-k3d-academy/sitemap-index.xml

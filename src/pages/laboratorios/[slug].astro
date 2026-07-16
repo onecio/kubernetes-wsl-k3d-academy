@@ -8,7 +8,7 @@ export function getStaticPaths() {
 }
 
 const { lab } = Astro.props;
-const base = import.meta.env.GH_PAGES_BASE || '/';
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title={lab.title} description={lab.description}>

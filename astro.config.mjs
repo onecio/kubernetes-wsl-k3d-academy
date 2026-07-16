@@ -8,8 +8,8 @@ import pagefind from 'astro-pagefind';
 // GitHub Pages base path detection:
 // - For user/organization site (e.g. USER.github.io) use base: '/'
 // - For project site (e.g. USER.github.io/REPO) use base: '/REPO/'
-const base = process.env.GH_PAGES_BASE || '/';
-const site = process.env.GH_PAGES_SITE || 'https://kubernetes-wsl-k3d-academy.github.io';
+const base = '/kubernetes-wsl-k3d-academy/';
+const site = 'https://onecio.github.io';
 
 // https://astro.build/config
 export default defineConfig({
