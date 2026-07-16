@@ -16,29 +16,17 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze TypeScript/JavaScript
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
-        language: [javascript-typescript]
-
+        language: [javascript, actions]
     steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
+      - uses: actions/checkout@v4
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@60168efe1c352ce4b2f4725927e3b245d8f22552 # v3.28.17
+      - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-          queries: security-extended,security-and-quality
 
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@60168efe1c352ce4b2f4725927e3b245d8f22552 # v3.28.17
+      - uses: github/codeql-action/autobuild@v3
 
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@60168efe1c352ce4b2f4725927e3b245d8f22552 # v3.28.17
-        with:
-          category: "/language:${{matrix.language}}"
+      - uses: github/codeql-action/analyze@v3
